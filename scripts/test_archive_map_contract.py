@@ -38,6 +38,19 @@ def sample():
 
 
 class Maps(unittest.TestCase):
+    def test_mixed_archive_cards_leave_no_indented_blank_map_lines(self):
+        pair = sample()[0][0]
+        single_url = 'https://www.google.com/maps?q=34.3,135.3'
+        single = item('51403132', '試験3～4', map_url=single_url)
+        missing = item('51403133', '試験4～5')
+        html = render([pair, single, missing])
+        self.assertFalse(any(line.endswith((' ', '\t')) for line in html.splitlines()))
+        self.assertIn(f'href="{single_url}"', html)
+        self.assertEqual(html.count('data-two-json="two-geo-0"'), 1)
+        self.assertEqual(html.count('id="two-wrap-0"'), 1)
+        self.assertNotIn('id="two-wrap-1"', html)
+        self.assertNotIn('id="two-wrap-2"', html)
+
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name)
         self.old=(g._ARCHIVE_GPS_JSON,g._ARCHIVE_MAP_BASELINE_ROOT,g._COMPLETION_REPORTS_ROOT_OVERRIDE,g._DATA_ROOT_OVERRIDE)
