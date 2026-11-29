@@ -8050,6 +8050,7 @@ def build_archive_detail_html(
                 if edit_url:
                     detail_edit_btn = _share_detail_edit_link_html(edit_url)
             actions = "".join(x for x in [map_btn, two_btn, note_btn, detail_edit_btn] if x)
+            map_markup = "".join(f"      {part}\n" for part in (two_json, two_wrap) if part)
             cards.append(
                 f"""<article class="card" data-card-index="{idx}">
       <div class="card-head">
@@ -8057,9 +8058,7 @@ def build_archive_detail_html(
         <p class="item-mgmt">{escape_html(it.management_no)}</p>
         <div class="card-actions">{actions}</div>
       </div>
-      {two_json}
-      {two_wrap}
-      <div class="note-panel" id="{note_id}" hidden>{note_body}</div>
+{map_markup}      <div class="note-panel" id="{note_id}" hidden>{note_body}</div>
 </article>"""
             )
             if representative:
