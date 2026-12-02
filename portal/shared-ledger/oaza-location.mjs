@@ -6,13 +6,8 @@ async function loadBoundaries() {
   return response.json();
 }
 
-function pointsForCard(card, source) {
-  const geoId = card.querySelector('[data-two-json]')?.dataset.twoJson;
-  if (geoId) {
-    const {a, b} = JSON.parse(source.getElementById(geoId)?.textContent || '{}');
-    return [a, b].map(p => p && [p.lng, p.lat]);
-  }
-  const href = card.querySelector('a.btn-map-single')?.getAttribute('href');
+export function mapPoints(pair, href) {
+  if (pair) return [pair.a, pair.b].map(p => p && [p.lng, p.lat]);
   if (!href) return [];
   const url = new URL(href);
   if (url.origin !== 'https://www.google.com' || url.pathname !== '/maps') return [];
@@ -40,16 +35,35 @@ export function matchOaza(point, records) {
   return names.size === 1 ? [...names][0] : null;
 }
 
+export function locationLabel(points, records) {
+  const matches = points.map(point => matchOaza(point, records));
+  const names = [...new Set(matches.filter(Boolean))];
+  if (!names.length) return '未確認';
+  return names.join('／') + (matches.length < 2 || matches.some(name => !name) ? '（確認できた地点）' : '');
+}
+
+export function locationField(doc, value) {
+  const field = doc.createElement('p');
+  field.className = 'location';
+  field.title = '出典：政府統計の総合窓口（e-Stat）令和2年国勢調査 町丁・字等境界データを加工';
+  const heading = doc.createElement('strong');
+  heading.textContent = '所在地：';
+  const label = doc.createElement('span');
+  label.dataset.oazaLocation = '';
+  label.textContent = value;
+  field.append(heading, label);
+  return field;
+}
+
 export async function resolveLocation(card, source) {
   try {
-    const points = pointsForCard(card, source);
+    const geoId = card.querySelector('[data-two-json]')?.dataset.twoJson;
+    const pair = geoId ? JSON.parse(source.getElementById(geoId)?.textContent || '{}') : null;
+    const href = card.querySelector('a.btn-map-single')?.getAttribute('href');
+    const points = mapPoints(pair, href);
     if (!points.length) return '未確認';
     boundaries ??= loadBoundaries().catch(error => { boundaries = undefined; throw error; });
-    const records = await boundaries;
-    const matches = points.map(point => matchOaza(point, records));
-    const names = [...new Set(matches.filter(Boolean))];
-    if (!names.length) return '未確認';
-    return names.join('／') + (matches.length < 2 || matches.some(name => !name) ? '（確認できた地点）' : '');
+    return locationLabel(points, await boundaries);
   } catch {
     return '未確認';
   }

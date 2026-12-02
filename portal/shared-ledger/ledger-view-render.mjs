@@ -1,3 +1,4 @@
+import {locationField} from './oaza-location.mjs?v=20261110-transport-r1';
 import {publicQuantityText} from './quantity-format.mjs?v=20261110-transport-r1';
 const assetVersion=new URL(import.meta.url).searchParams.get('v')||'';
 import {order,label,groups,show,unit,totalText,ledgerUI,workItems,clearanceText,designText} from './ledger-view-model.mjs?v=20261110-transport-r1';
@@ -34,14 +35,7 @@ if(p.error)section.append(el('p','保存情報を照合できないため、元�
  const diag=[...new Set(diagParts)];
  if(diag.length){const status=el('p',diag.join(' '),(p.readErrors||[]).length||p.error?'read-error saved-ledger-status':'meta saved-ledger-status');status.setAttribute('role','status');status.dataset.readDiagnostic='1';section.append(status);}
  const design=el('p',undefined,'design-number');design.dataset.designNumber='saved';design.append(el('strong','設計番号：'),el('span',designText(p.document,p.sourceDesign)));section.append(design);const clearance=el('p',undefined,'clearance');clearance.dataset.clearance='metres';clearance.append(el('strong','離隔：'),el('span',clearanceText(p.document)));section.append(clearance);
- if(showLocation){
-   const location=el('p',undefined,'location');
-   const value=el('span','照合中');
-   value.dataset.oazaLocation='';
-   location.title='出典：政府統計の総合窓口（e-Stat）令和2年国勢調査 町丁・字等境界データを加工';
-   location.append(el('strong','所在地：'),value);
-   section.append(location);
- }
+ if(showLocation)section.append(locationField(parent.ownerDocument,'照合中'));
  if(mode==='instructions')correctionFrame(section,p);quantityTables(section,p);activity(section,p);const items=workItems(p);if(items)section.append(el('p',items,'work-items'));if(mode==='instructions'&&p.document)photoAllocation(section,p);parent.append(section);return section;}
 
 // Instruction-only photo references. Never changes saved rows or quantity logic.
