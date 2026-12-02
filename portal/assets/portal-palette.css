@@ -162,12 +162,12 @@
 
   body .weekday-header span:first-child { color: var(--navy-danger); }
   body .weekday-header span:last-child { color: var(--navy-action); }
-  html:root body main :is(.report-disclaimer, .case-row-meta, .status-navigation a) {
+  html:root body :is(.report-disclaimer, .case-row-meta, .case-row-meta span, .status-navigation a) {
     background-color: var(--navy-wash);
     color: var(--navy-ink);
     border-color: var(--navy-rule);
   }
-  html:root body main .status-navigation a.is-current {
+  html:root body .status-navigation a.is-current {
     background-color: var(--navy-action);
     color: var(--navy-on-action);
   }
