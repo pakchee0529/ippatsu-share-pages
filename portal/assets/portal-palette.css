@@ -101,6 +101,23 @@
     outline-offset: 2px;
   }
 
+  /* Day cards keep their inline light surfaces unless foreground and background are paired here. */
+  body[data-share-page-date] .note-panel {
+    background-color: var(--navy-sheet);
+    color: var(--navy-ink);
+    border-color: var(--navy-rule);
+  }
+  body[data-share-page-date] .note-panel .instr-table td {
+    background-color: var(--navy-canvas);
+    color: var(--navy-ink);
+  }
+  body[data-share-page-date] .note-panel .instr-cut-total > td {
+    background-color: var(--navy-wash);
+  }
+  body[data-share-page-date] .note-panel :is(.instr-cut-caption, .saved-ledger-status) {
+    color: var(--navy-muted);
+  }
+
   /* Ledger styles injected by JS have their own print-compatible defaults. */
   body[data-share-view] main .ledger-view,
   body[data-share-view] main .ledger-view table {
