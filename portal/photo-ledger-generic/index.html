@@ -405,6 +405,25 @@ button.compact { min-height: 44px; padding: 8px 10px; }
   .marker-list,
   .folder-grid { grid-template-columns: 1fr; }
 }
+
+/* Navy and sky: screen only; preserve the original print rules. */
+@media screen {
+:root { color-scheme:dark; --ink:#f4f7fb; --muted:#becde0; --paper:#111927; --card:#1b293b; --line:#758ba5;
+    --accent:#9ad8f7; --accent-dark:#9ad8f7; --green:#9ad8f7; }
+  :is(.notice,.generic-editor,.case-switcher select,.generic-editor input,.pick-button,.reuse-buttons button,.marker-dialog),
+  .marker-button.priority { background:#293d56; color:#f4f7fb; }
+  .notice,.marker-button.priority { border-color:#ffd68a; }
+  .marker-button em,.vehicle-choice { background:#293d56; color:#9ad8f7; }
+  .marker-warning { background:#293d56; color:#ffd68a; }
+  :is(.primary,.pick-button.selected,.reuse-buttons button.selected,.vehicle-choice:focus-visible) {
+    background:#9ad8f7; color:#0d2434;
+  }
+  .count-chip { background:#293d56; color:#f4f7fb; }
+  .count-chip.added { color:#ffd68a; }
+  .count-chip.changed { color:#ffb4c7; }
+  .toast { background:#293d56; color:#f4f7fb; }
+  a { color:#9ad8f7; }
+}
 </style>
   <title>写真台帳 QR仕切り札</title>
 </head>
