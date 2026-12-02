@@ -1,5 +1,6 @@
 /* Hallmark | theme: Furrow | scope: app | signature: ruled monthly planner */
 /* Critique: reserve the widest measure for the schedule, with a compact date index. */
+@import url("../assets/portal-palette.css");
 :root {
   --bg: #f6f1e8;
   --surface: #fffdf7;

@@ -1,5 +1,6 @@
 /* Hallmark · theme: Furrow · scope: app · signature: ruled case and archive indexes */
 /* Critique: the search and case names lead, with a compact header and room for actions. */
+@import url("./portal-palette.css");
 :root {
   --index-paper: #f6f1e8;
   --index-sheet: #fffdf8;

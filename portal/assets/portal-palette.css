@@ -1,0 +1,174 @@
+/* Hallmark · portal screens · Navy and sky */
+/* Critique: text, controls and status indicators stay distinct on dark surfaces. */
+/* To revert this palette rollout, change screen to not all here. */
+@media screen {
+  :root:root {
+    color-scheme: dark;
+    --navy-canvas: #111927;
+    --navy-sheet: #1b293b;
+    --navy-wash: #293d56;
+    --navy-ink: #f4f7fb;
+    --navy-muted: #becde0;
+    --navy-rule: #758ba5;
+    --navy-action: #9ad8f7;
+    --navy-hover: #c3ecff;
+    --navy-on-action: #0d2434;
+    --navy-warning: #ffd68a;
+    --navy-danger: #ffb4c7;
+
+    --bg-b: var(--navy-canvas);
+    --card-b: var(--navy-sheet);
+    --text-b: var(--navy-ink);
+    --muted-b: var(--navy-muted);
+    --border-b: var(--navy-rule);
+    --accent-b: var(--navy-action);
+    --accent-b-hover: var(--navy-hover);
+    --top-on-accent: var(--navy-on-action);
+
+    --index-paper: var(--navy-canvas);
+    --index-sheet: var(--navy-sheet);
+    --index-ink: var(--navy-ink);
+    --index-muted: var(--navy-muted);
+    --index-rule: var(--navy-rule);
+    --index-accent: var(--navy-action);
+    --index-accent-wash: var(--navy-wash);
+    --index-focus: var(--navy-action);
+
+    --work-paper: var(--navy-canvas);
+    --work-sheet: var(--navy-sheet);
+    --work-ink: var(--navy-ink);
+    --work-muted: var(--navy-muted);
+    --work-rule: var(--navy-rule);
+    --work-accent: var(--navy-action);
+    --work-wash: var(--navy-wash);
+    --work-focus: var(--navy-action);
+    --ledger-screen-heading: var(--navy-wash);
+    --ledger-screen-on-heading: var(--navy-ink);
+    --ledger-screen-band: var(--navy-wash);
+    --ledger-screen-row: var(--navy-sheet);
+    --ledger-screen-rule: var(--navy-rule);
+
+    --share-bg: var(--navy-canvas);
+    --share-card: var(--navy-sheet);
+    --share-text: var(--navy-ink);
+    --share-muted: var(--navy-muted);
+    --share-border: var(--navy-rule);
+    --share-accent: var(--navy-action);
+    --share-accent2: var(--navy-action);
+
+    --bg: var(--navy-canvas);
+    --surface: var(--navy-sheet);
+    --border: var(--navy-rule);
+    --text: var(--navy-ink);
+    --text-muted: var(--navy-muted);
+    --green: var(--navy-action);
+    --green-light: var(--navy-wash);
+    --green-mid: var(--navy-hover);
+    --paper-line: var(--navy-rule);
+    --paper: var(--navy-canvas);
+    --sheet: var(--navy-sheet);
+    --white: var(--navy-sheet);
+    --soft: var(--navy-wash);
+    --mine: var(--navy-wash);
+    --ink: var(--navy-ink);
+    --muted: var(--navy-muted);
+    --line: var(--navy-rule);
+    --rule: var(--navy-rule);
+    --accent: var(--navy-action);
+    --focus: var(--navy-action);
+    --pine: var(--navy-action);
+    --pool: var(--navy-wash);
+    --light: var(--navy-wash);
+    --chat-paper: var(--navy-sheet);
+    --chat-ink: var(--navy-ink);
+    --chat-soft: var(--navy-wash);
+    --chat-line: var(--navy-rule);
+  }
+
+  html:root, html:root body {
+    background-color: var(--navy-canvas);
+    color: var(--navy-ink);
+  }
+
+  body :is(input, select, textarea) {
+    color: var(--navy-ink);
+    background-color: var(--navy-sheet);
+    border-color: var(--navy-rule);
+  }
+  body :is(input, textarea)::placeholder { color: var(--navy-muted); }
+  body :is(a, button, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--navy-action);
+    outline-offset: 2px;
+  }
+
+  /* Ledger styles injected by JS have their own print-compatible defaults. */
+  body[data-share-view] main .ledger-view,
+  body[data-share-view] main .ledger-view table {
+    background-color: var(--navy-sheet);
+    color: var(--navy-ink);
+    border-color: var(--navy-rule);
+  }
+  body[data-share-view] main .ledger-view :is(.meta, .kind, .branch-photo-count) {
+    color: var(--navy-muted);
+  }
+  body[data-share-view] main .ledger-view :is(.missing, .read-error) { color: var(--navy-warning); }
+  body[data-share-view] main .ledger-view :is(th, td) { border-color: var(--navy-rule); }
+
+  html[data-archive-snapshots] body > header,
+  html[data-archive-snapshots] main :is(.date-card, .detail-card, .case-card, .ledger-view, .ledger-view table) {
+    background-color: var(--navy-sheet);
+    color: var(--navy-ink);
+  }
+  html[data-archive-snapshots] main a { color: var(--navy-action); }
+
+  body :is(#login button[type="submit"], #send, #sandbox-tools form button[type="submit"], .input-modes button[aria-pressed="true"]),
+  body:has(#save-state) .save-controls :is(#save, #save-return):enabled,
+  body .day-cell.today .day-num {
+    background-color: var(--navy-action);
+    color: var(--navy-on-action);
+  }
+
+  body:has(.day-cell) {
+    --sat: var(--navy-action);
+    --sun: var(--navy-danger);
+    --holiday: var(--navy-danger);
+  }
+  body .fab,
+  main .card-actions a.btn-map:not(.btn-map-disabled, [aria-disabled="true"]) {
+    color: var(--navy-on-action);
+    background-color: var(--navy-action);
+  }
+  body[data-share-page-date] main .card-actions a.btn-map:not(.btn-map-disabled, [aria-disabled="true"]) {
+    color: var(--navy-on-action);
+    background-color: var(--navy-action);
+  }
+  body main :is(.item-mgmt, .report-disclaimer, .live-cases-status, .map-section),
+  body .jurisdiction-navigation a {
+    background-color: var(--navy-wash);
+    color: var(--navy-ink);
+    border-color: var(--navy-rule);
+  }
+  body .jurisdiction-navigation a.is-current {
+    background-color: var(--navy-action);
+    color: var(--navy-on-action);
+  }
+  body main :is(.return-candidate-item-meta, .live-cases-status.is-error) {
+    color: var(--navy-warning);
+  }
+  body:has(#save-state) main .muted { color: var(--navy-muted); }
+  body:has(#save-state) main a,
+  html[data-archive-snapshots] body > header a { color: var(--navy-action); }
+  body .leaflet-control-attribution a { color: var(--navy-on-action); }
+
+  body .weekday-header span:first-child { color: var(--navy-danger); }
+  body .weekday-header span:last-child { color: var(--navy-action); }
+  html:root body :is(.report-disclaimer, .case-row-meta, .case-row-meta span, .status-navigation a) {
+    background-color: var(--navy-wash);
+    color: var(--navy-ink);
+    border-color: var(--navy-rule);
+  }
+  html:root body .status-navigation a.is-current {
+    background-color: var(--navy-action);
+    color: var(--navy-on-action);
+  }
+}
