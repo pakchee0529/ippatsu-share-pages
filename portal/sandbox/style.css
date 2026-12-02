@@ -1,5 +1,6 @@
 /* Hallmark · field notebook · an open directory on sand-coloured paper */
 /* Critique: one index entry, generous touch area, no decorative controls. */
+@import url("../assets/portal-palette.css");
 :root{--paper:#f5f0e4;--ink:#24372e;--rule:#938e7c;--accent:#705322;--font:system-ui,sans-serif;--title:ui-serif,"Yu Mincho",serif}
 html,body{overflow-x:clip}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);line-height:1.7}
 main{max-width:48rem;margin:auto;padding:1.25rem clamp(1.25rem,5vw,4rem) 5rem}

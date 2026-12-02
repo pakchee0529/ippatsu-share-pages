@@ -1,5 +1,6 @@
 /* Hallmark · Furrow · shared work pages · screen-only · ruled field sheets */
 /* Critique: give each job a clear heading and leave tables space to scroll. */
+@import url("../assets/portal-palette.css");
 :root {
   --work-paper: #f6f1e8;
   --work-sheet: #fffdf8;
