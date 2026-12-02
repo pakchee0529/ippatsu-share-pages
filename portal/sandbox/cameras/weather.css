@@ -40,3 +40,9 @@
 .wx-hour .wx-pop,.wx-hour .wx-mm { color: var(--wx-rain); font-size: .92rem; font-weight: 600 }
 .wx-hour .wx-span { color: var(--wx-muted); font-size: .7rem; white-space: nowrap }
 .wx-forecast :focus-visible { outline: 3px solid var(--wx-focus); outline-offset: -3px }
+
+/* Navy and sky: screen only; preserve the original print rules. */
+@media screen {
+:root { --wx-ink:#f4f7fb; --wx-panel:#1b293b; --wx-surface:#111927; --wx-line:#758ba5; --wx-muted:#becde0; --wx-rain:#9ad8f7; }
+  .wx-refresh:active { background:#293d56; }
+}

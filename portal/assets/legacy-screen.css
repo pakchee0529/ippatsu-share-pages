@@ -1,0 +1,23 @@
+/* Navy and sky on old, still-public day and ledger routes. */
+@import url("./portal-palette.css");
+@media screen {
+  html body {background:var(--navy-canvas);color:var(--navy-ink);
+    --bg:var(--navy-canvas);--card:var(--navy-sheet);--text:var(--navy-ink);--muted:var(--navy-muted);
+    --border:var(--navy-rule);--accent:var(--navy-action);--accent2:var(--navy-action); }
+  html body :is(header,section,.card,.note-panel,.ledger-view,.ledger-view table,.view-nav>a,dialog,.panel) {
+    background:var(--navy-sheet);color:var(--navy-ink);border-color:var(--navy-rule);
+  }
+  html body :is(th,.instr-cut-total>td,.ledger-view .total,.plan-edit) {
+    background:var(--navy-wash);color:var(--navy-ink);border-color:var(--navy-rule);
+  }
+  html body td:not(.instr-cut-total>td) {background:var(--navy-canvas);color:var(--navy-ink);border-color:var(--navy-rule);}
+  html body :is(.muted,.meta,.item-mgmt,.instr-cut-caption,.saved-ledger-status) {color:var(--navy-muted);}
+  html body a:not(.leaflet-control-attribution a) {color:var(--navy-action);}
+  html body :is(button,.button,.btn:not(.btn-map-disabled,[aria-disabled="true"])):not(.leaflet-control a) {
+    background:var(--navy-wash);color:var(--navy-ink);border-color:var(--navy-rule);
+  }
+  html body :is(.btn-map:not(.btn-map-disabled,[aria-disabled="true"]),.btn-note[aria-expanded="true"],button.primary) {
+    background:var(--navy-action);color:var(--navy-on-action);border-color:var(--navy-action);
+  }
+  html body :is(.warning,.error,.missing,.read-error) {color:var(--navy-warning);}
+}

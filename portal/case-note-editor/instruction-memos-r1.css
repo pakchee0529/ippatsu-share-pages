@@ -97,3 +97,11 @@
   :is(#permanent-note-status, #next-note-status) { margin: 12px 0 0; color: var(--memo-muted); line-height: 1.5; overflow-wrap: anywhere; }
   :is(#permanent-note-status, #next-note-status):empty { display: none; }
 }
+
+/* Navy and sky: screen only; preserve the original print rules. */
+@media screen {
+body[data-share-view="instructions"] section:is([aria-labelledby="permanent-note-heading"],[aria-labelledby="next-note-heading"]) {
+    --memo-sheet:#1b293b; --memo-inset:#111927; --memo-ink:#f4f7fb; --memo-muted:#becde0; --memo-rule:#758ba5; --memo-accent:#9ad8f7;
+  }
+  body[data-share-view="instructions"] :is(#permanent-note-draft,#next-note-draft) :is(#permanent-note-save,#next-note-save):enabled { color:#0d2434; }
+}

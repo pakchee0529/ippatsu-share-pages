@@ -65,3 +65,8 @@ textarea { display: block; width: 100%; resize: vertical }
 .order-actions { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px }
 .order-actions button { padding:8px; font-size:.875rem }
 [hidden] { display: none !important }
+
+/* Navy and sky: screen only; preserve the original print rules. */
+@media screen {
+:root { color-scheme:dark; --ink:#f4f7fb; --paper:#111927; --surface:#1b293b; --line:#758ba5; --soft:#293d56; --green:#9ad8f7; --white:#0d2434; --muted:#becde0; --warm:#ffd68a; }
+}

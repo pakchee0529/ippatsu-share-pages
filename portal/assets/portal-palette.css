@@ -118,6 +118,32 @@
     color: var(--navy-muted);
   }
 
+  /* Pair old light surfaces with the adopted ink on interactive screens. */
+  body:has(.portal-page-header) :is(.note-panel,.filter-empty,.empty-note,.portal-menu-panel),
+  body .portal-menu-panel {
+    background: var(--navy-sheet);
+    color: var(--navy-ink);
+    border-color: var(--navy-rule);
+  }
+  body:has(.portal-page-header) :is(.filter-empty,.empty-note) { color: var(--navy-muted); }
+  body .portal-menu-panel :is(a,button) { color: var(--navy-ink); }
+  body .portal-menu-panel :is(a,button):is(:hover,:focus-visible,[aria-current]) {
+    background: var(--navy-wash); color: var(--navy-action);
+  }
+  body:has(.portal-page-header) .note-panel .instr-table td {
+    color: var(--navy-ink); background: var(--navy-canvas);
+  }
+  body:has(.portal-page-header) .note-panel .instr-table th,
+  body:has(.portal-page-header) .note-panel .instr-cut-total > td {
+    color: var(--navy-ink); background: var(--navy-wash);
+  }
+  body:has(.portal-page-header) :is(.btn-report-done,.btn-note[aria-expanded="true"]),
+  body:has(.portal-page-header) .detail-card .btn:not(.btn-danger) {
+    background: var(--navy-action); color: var(--navy-on-action);
+  }
+  body .detail-card .btn-danger {background:var(--navy-danger);color:var(--navy-on-action);}
+  body .day-cell .more-count { background: var(--navy-wash); color: var(--navy-ink); }
+
   /* Ledger styles injected by JS have their own print-compatible defaults. */
   body[data-share-view] main .ledger-view,
   body[data-share-view] main .ledger-view table {

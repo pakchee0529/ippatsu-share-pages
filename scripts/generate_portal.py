@@ -8398,6 +8398,7 @@ body {{
   .page-title {{ font-size: 1.4rem; }}
 }}
 </style>
+<link rel="stylesheet" data-archive-screen="navy" href="/ippatsu-share-pages/portal/assets/archive-screen.css">
 </head>
 <body>
   <nav class="top-bar" aria-label="サイト内リンク">
