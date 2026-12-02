@@ -1,0 +1,26 @@
+/* Portal archive browsers. The saved paper forms keep their original layout and colors. */
+@import url("./portal-palette.css");
+@media screen {
+  html body { background:var(--navy-canvas); color:var(--navy-ink);
+    --bg:var(--navy-canvas); --card:var(--navy-sheet); --text:var(--navy-ink); --muted:var(--navy-muted);
+    --border:var(--navy-rule); --accent:var(--navy-action); --accent2:var(--navy-action); }
+  html body :is(header,#filters,.date-card,.detail-card,.case-card,.card,.ledger-view,.ledger-view table,.note-panel,.map-section,.map-shell,.scroll,.view-nav>a) {
+    background:var(--navy-sheet); color:var(--navy-ink); border-color:var(--navy-rule);
+  }
+  html body :is(.snapshot-meta,.instr-table th,.instr-cut-total>td,.ledger-view th,.ledger-view .total) {
+    background:var(--navy-wash); color:var(--navy-ink); border-color:var(--navy-rule);
+  }
+  html body .instr-table td:not(.instr-cut-total>td) {background:var(--navy-canvas);color:var(--navy-ink);}
+  html body :is(.muted,.meta,.kind,.photo-date,.photo-help,.branch-photo-count,.instr-cut-caption,.saved-ledger-status) {color:var(--navy-muted);}
+  html body :is(.missing,.read-error,.compact-change,.archive-warn-line) {color:var(--navy-warning);}
+  html body :is(header,main) a:not(.leaflet-control-attribution a) {color:var(--navy-action);}
+  html body :is(main button,main .button,header .button,.btn-note[aria-expanded="true"],.btn-map:not([disabled],.btn-map-disabled,[aria-disabled="true"])) {
+    background:var(--navy-action);color:var(--navy-on-action);border-color:var(--navy-action);
+  }
+  html body :is(.button.secondary,button.secondary,.btn-note[aria-expanded="false"]) {
+    background:var(--navy-sheet);color:var(--navy-action);border-color:var(--navy-action);
+  }
+  html body .photo-item {background:var(--navy-sheet);color:var(--navy-ink);border-color:var(--navy-rule);}
+  html body .photo-item.added {background:var(--navy-wash);color:var(--navy-action);}
+  html body .ledger-view :is(th,td) {border-color:var(--navy-rule);}
+}

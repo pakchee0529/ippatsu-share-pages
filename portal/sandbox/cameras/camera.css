@@ -4,3 +4,10 @@
 #list>section,#list>details{background:var(--white);border:1px solid var(--rule);border-radius:16px;padding:12px;margin:16px 0}#list h2{margin:0 0 8px}#list>details>summary{font-size:20px}
 
 .rain-link{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;margin:8px 0;background:var(--pine);color:var(--white);border-radius:12px;text-decoration:none}
+
+/* Navy and sky: screen only; preserve the original print rules. */
+@media screen {
+:root { color-scheme:dark; --ink:#f4f7fb; --paper:#111927; --white:#1b293b; --rule:#758ba5; --muted:#becde0; --tint:#293d56; --pine:#9ad8f7; }
+  .rain-link { color:#0d2434; }
+  a { color:#9ad8f7; }
+}

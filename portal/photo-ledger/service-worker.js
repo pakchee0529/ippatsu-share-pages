@@ -1,4 +1,4 @@
-const CACHE_NAME = "photo-ledger-poc0-09391fe461b98ee3";
+const CACHE_NAME = "photo-ledger-poc0-09391fe461b98ee3-navy1";
 const ASSETS = [
   "./",
   "./index.html",
