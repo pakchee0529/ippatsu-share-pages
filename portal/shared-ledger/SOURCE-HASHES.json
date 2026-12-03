@@ -12,7 +12,7 @@
   "ledger-model.mjs": "7db43587835ea555cc5a849c455e5a894adbd77ed2ae02d5db5011cdbce2dc4b",
   "ledger-operations.mjs": "18a0e23dca9800c4854241c6abf1f39d4b8b781dcf1a6beaae2ef83a7462bb72",
   "ledger-view-model.mjs": "884c57c9761c75edf402ea6ff925f35d3db22ea1a98c9ad0a6a7b1abf90ba933",
-  "ledger-view-render.mjs": "9ad0043031735e8a8f500d558f37a7b4e6030927e8e1d33bc759a78d2c74cd96",
+  "ledger-view-render.mjs": "9317dbfdb5cf95e61fa736458c2f8e1fd4fd6aaee6008065f2aba7dbc2bca036",
   "legacy-projection.mjs": "4431acedc701f330619ade99bcd8a2e596e16c1a2cab0d3736afe4bcbcb9dce6",
   "native-adapter.mjs": "cb7437d5e0217eaf4e536c44c7e3cfb7bb45972bc37ad44711444e5fce4f44af",
   "offline-context.mjs": "a53b82b52eb52d4e887507d70a6d36271b2117440ebeead5f6be970eaa8d7c1d",

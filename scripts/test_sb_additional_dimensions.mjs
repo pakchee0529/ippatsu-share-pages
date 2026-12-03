@@ -21,3 +21,49 @@ for(const op of [false,true]){
 }
 const native=make(60,[pair(30,4)],60);native.document={pairs:native.document.ledger_ui_v3.pairs,selected:['SB'],special:[]};assert.equal(groups(native)[0].dimensions,'30×2');integration++;
 console.log(JSON.stringify({examples,exhaustive,invalid,integration,productionWrites:0}));
+
+// Check the real renderer: daily suppresses only the stand-alone base dimension row.
+class ViewNode {
+ constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.className='';this.ownerDocument=globalThis.document;this.classList={add:x=>{this.className+=' '+x;}};}
+ append(...nodes){this.children.push(...nodes);}
+ setAttribute(){}
+ set textContent(text){this.children=[String(text)];}
+ get textContent(){return this.children.map(x=>typeof x==='string'?x:x.textContent).join('');}
+ set innerHTML(text){this.children=[String(text)];}
+ find(fn){return fn(this)?this:this.children.filter(x=>x instanceof ViewNode).map(x=>x.find(fn)).find(Boolean);}
+}
+globalThis.document={querySelector:s=>s==='#shared-ledger-config'?{textContent:'{"date":"261203","cases":[]}'}:null,createElement:tag=>new ViewNode(tag)};
+document.head=new ViewNode('head');
+const {renderProjection}=await import('../portal/shared-ledger/ledger-view-render.mjs');
+const all=['E10','E20','E30','E40','E50','E60','N10','N20','N30','N40','N50','N60','SB','TK','TR'];
+const view=(p,mode)=>{
+ p.entry={cs:'90000001',label:'隔離表示'};
+ p.photos={branchCount:0};
+ p.records=all.map(code=>p.records.find(r=>r.code===code)??{code,initial:0,mode:'unchanged',revised:null,additional:0});
+ const before=JSON.stringify(p);
+ const dom=renderProjection(new ViewNode('main'),freeze(p),{mode,date:'261203'});
+ assert.equal(JSON.stringify(p),before);
+ return dom;
+};
+for(const operations of [false,true]){
+ for(const mode of ['daily','instructions']){
+  const plain=view(make(25,[pair(5,5)],0,operations),mode);
+  assert.match(plain.find(x=>x.className==='other-counts').textContent,/柴25㎡25㎡/);
+  assert.equal(plain.find(x=>x.className==='activity')?.textContent,mode==='instructions'?'寸法柴5×5 m':undefined);
+
+  const transport=make(25,[pair(5,5)],0,operations);
+  transport.document.ledger_ui_v3.selected.push('US');
+  transport.document.ledger_ui_v3.special.US=[{label:'運搬 2tダンプ',photos:[{date:'261203',no:'003'}]}];
+  const t=view(transport,mode).find(x=>x.className==='activity').textContent;
+  assert.match(t,/US×1/);
+  assert.equal(t.includes('5×5'),mode==='instructions');
+
+  const added=view(make(60,[pair(30,4)],60,operations),mode).find(x=>x.className==='activity').textContent;
+  assert.match(added,/追加柴＋60㎡30×2 m（面積割当）/);
+  assert.doesNotMatch(added,/30×4/);
+
+  const invalid=view(make(60,[pair(null,4)],60,operations),mode).find(x=>x.className==='activity').textContent;
+  assert.match(invalid,/追加柴＋60㎡追加寸法を確認/);
+ }
+}
+console.log('Daily/instructions render: 16 cases, input unchanged');
