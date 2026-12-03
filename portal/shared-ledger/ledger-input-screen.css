@@ -1,0 +1,151 @@
+/* Standalone screen palette also cached with the offline ledger input shell. */
+@media screen {
+  html:has(body[data-ledger-input]) {
+    color-scheme: dark;
+    background: #111927;
+  }
+
+  body[data-ledger-input]:has(#save-state) {
+    --input-canvas: var(--navy-canvas, #111927);
+    --input-sheet: var(--navy-sheet, #1b293b);
+    --input-wash: var(--navy-wash, #293d56);
+    --input-ink: var(--navy-ink, #f4f7fb);
+    --input-muted: var(--navy-muted, #becde0);
+    --input-rule: var(--navy-rule, #758ba5);
+    --input-action: var(--navy-action, #9ad8f7);
+    --input-on-action: var(--navy-on-action, #0d2434);
+    --input-warning: var(--navy-warning, #ffd68a);
+    --input-danger: var(--navy-danger, #ffb4c7);
+    --work-paper: var(--input-canvas);
+    --work-sheet: var(--input-sheet);
+    --work-ink: var(--input-ink);
+    --work-muted: var(--input-muted);
+    --work-rule: var(--input-rule);
+    --work-accent: var(--input-action);
+    --work-wash: var(--input-wash);
+    --work-focus: var(--input-action);
+    --accent: var(--input-action);
+    --line: var(--input-rule);
+    background: var(--input-canvas);
+    color: var(--input-ink);
+  }
+
+  body[data-ledger-input] > header {
+    background: var(--input-wash);
+    border-color: var(--input-rule);
+    color: var(--input-ink);
+    gap: 12px;
+    padding: 14px clamp(12px, 3vw, 24px);
+  }
+
+  body[data-ledger-input] #share-link {
+    display: inline-flex;
+    flex: 0 0 auto;
+    min-height: 44px;
+    align-items: center;
+    padding: 8px 12px;
+    border: 1px solid var(--input-action);
+    border-radius: 7px;
+    background: var(--input-sheet);
+    color: var(--input-action);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  body[data-ledger-input] #share-link:hover {
+    color: var(--input-on-action);
+    background: var(--input-action);
+  }
+
+  body[data-ledger-input] :is(main section, footer) {
+    color: var(--input-ink);
+    background: var(--input-sheet);
+    border-color: var(--input-rule);
+  }
+  body[data-ledger-input] :is(.detail-row, .entry, .dimensions, th, td) { border-color: var(--input-rule); }
+  body[data-ledger-input] :is(.muted, .inline-help, small, .photo-help, .photo-date) { color: var(--input-muted); }
+  body[data-ledger-input] :is(label, summary, main h2) { color: var(--input-ink); }
+  body[data-ledger-input] main a { color: var(--input-action); }
+  body[data-ledger-input] :is(.group-title, .qty-base, .pill, .chip, .state, .pair-side, th) {
+    background: var(--input-wash);
+    color: var(--input-ink);
+  }
+  body[data-ledger-input] :is(.badge, .state.ok, .ok, .added) {
+    background: var(--input-wash);
+    color: var(--input-action);
+  }
+  body[data-ledger-input] :is(.notice, .state.pending, .short, .demo-summary) {
+    background: var(--input-wash);
+    color: var(--input-warning);
+  }
+  body[data-ledger-input] :is(.issues, .bad) { color: var(--input-danger); }
+  body[data-ledger-input] .bad { background: var(--input-wash); }
+  body[data-ledger-input] :is(input, select, textarea) {
+    color: var(--input-ink);
+    background: var(--input-canvas);
+    border-color: var(--input-rule);
+    accent-color: var(--input-action);
+  }
+  body[data-ledger-input] :is(input, textarea)::placeholder { color: var(--input-muted); }
+  body[data-ledger-input] button { color: var(--input-on-action); border: 1px solid var(--input-action); }
+  body[data-ledger-input] :is(button.secondary, .keys button, #choices button) {
+    background: var(--input-wash);
+    color: var(--input-ink);
+    border-color: var(--input-rule);
+  }
+  body[data-ledger-input] #choices button[aria-pressed="true"] {
+    background: var(--input-action);
+    color: var(--input-on-action);
+    border-color: var(--input-action);
+  }
+  body[data-ledger-input] button.danger {
+    background: var(--input-canvas);
+    color: var(--input-danger);
+    border-color: var(--input-danger);
+  }
+  body[data-ledger-input] button.link {
+    background: transparent;
+    color: var(--input-action);
+    border-color: transparent;
+  }
+  body[data-ledger-input] :is(button, input, select, textarea):disabled {
+    background: var(--input-wash);
+    color: var(--input-muted);
+    border-color: var(--input-rule);
+    opacity: 1;
+    cursor: not-allowed;
+  }
+  body[data-ledger-input] :is(a, button, input, select, textarea, summary):focus-visible {
+    outline: 3px solid var(--input-action);
+    outline-offset: 2px;
+  }
+  body[data-ledger-input] main .photo-item {
+    background: var(--input-canvas);
+    color: var(--input-ink);
+    border-color: var(--input-rule);
+  }
+  body[data-ledger-input] main .photo-item[data-claim="ADDED"] {
+    background: var(--input-wash);
+    border-color: var(--input-action);
+  }
+  body[data-ledger-input] main .photo-item[data-claim="ADDED"] :is(.photo-number, .photo-claim) {
+    color: var(--input-action);
+  }
+
+  body[data-ledger-input] .save-controls > :is(#draft-guard, #cancel) { grid-column: 1 / -1; }
+  body[data-ledger-input] .save-controls > #draft-guard:empty { display: none; }
+  body[data-ledger-input] input[type="checkbox"] { width: 25px; min-height: 25px; }
+}
+
+@media screen and (max-width: 520px) {
+  /* Keep the current value, editable value and difference visible together. */
+  body[data-ledger-input] table.plan-grid { min-width: 0; }
+  body[data-ledger-input] table.plan-grid :is(th, td) {
+    padding: 5px 3px;
+    font-size: .86rem;
+    overflow-wrap: anywhere;
+  }
+  body[data-ledger-input] table.plan-grid th:nth-child(1) { width: 32%; }
+  body[data-ledger-input] table.plan-grid th:nth-child(3) { width: 29%; }
+  body[data-ledger-input] .plan-grid input { min-width: 0; padding: 6px; }
+  body[data-ledger-input] .plan-grid button { width: 100%; padding: 4px; overflow-wrap: anywhere; }
+}
