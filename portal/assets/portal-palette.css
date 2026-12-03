@@ -157,6 +157,23 @@
   body[data-share-view] main .ledger-view :is(.missing, .read-error) { color: var(--navy-warning); }
   body[data-share-view] main .ledger-view :is(th, td) { border-color: var(--navy-rule); }
 
+  /* Saved instruction photo grids inject light defaults after the stylesheet. */
+  body[data-share-view] main .ledger-view :is(.photo-help, .photo-date) {
+    color: var(--navy-muted);
+  }
+  body[data-share-view] main .ledger-view :is(.photo-item, .photo-pair) {
+    background-color: var(--navy-sheet);
+    color: var(--navy-ink);
+    border-color: var(--navy-rule);
+  }
+  body[data-share-view] main .ledger-view .photo-item[data-claim="ADDED"] {
+    background-color: var(--navy-wash);
+    border-color: var(--navy-action);
+  }
+  body[data-share-view] main .ledger-view .photo-item[data-claim="ADDED"] :is(.photo-number, .photo-claim) {
+    color: var(--navy-action);
+  }
+
   html[data-archive-snapshots] body > header,
   html[data-archive-snapshots] main :is(.date-card, .detail-card, .case-card, .ledger-view, .ledger-view table) {
     background-color: var(--navy-sheet);
