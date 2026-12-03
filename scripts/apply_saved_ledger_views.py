@@ -8,7 +8,7 @@ from html import escape,unescape
 import re,json
 
 CODES=['E10','E20','E30','E40','E50','E60','N10','N20','N30','N40','N50','N60','SB','TK','TR']
-ASSET_VERSION='20261110-transport-r1'
+ASSET_VERSION='20261203-cut-details-r1'
 SCREEN_STYLESHEET='daily-hallmark-r2.css'
 FIELD_LAYOUT_START='261120'
 FIELD_LAYOUT_STYLESHEET='daily-field-layout-r1.css'
