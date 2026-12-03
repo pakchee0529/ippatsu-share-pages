@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-const version='20261110-transport-r1',dir=new URL('../portal/shared-ledger/',import.meta.url);
+const version='20261203-cut-details-r1',dir=new URL('../portal/shared-ledger/',import.meta.url);
 globalThis.document={querySelector:()=>({textContent:'{"date":"261027"}'})};
 const {config}=await import(new URL('config.mjs?v='+version,dir));
 const {project,CODES}=await import(new URL('read-model.mjs',dir));
