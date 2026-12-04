@@ -23,4 +23,18 @@
   html body .photo-item {background:var(--navy-sheet);color:var(--navy-ink);border-color:var(--navy-rule);}
   html body .photo-item.added {background:var(--navy-wash);color:var(--navy-action);}
   html body .ledger-view :is(th,td) {border-color:var(--navy-rule);}
+  /* Saved ledgers carry their own text colors. Match those selectors on screen. */
+  html body .ledger-view :is(.meta,.kind,.branch-photo-count,.photo-date,.photo-help,.saved-ledger-status) {
+    color:var(--navy-muted);
+  }
+  html body .ledger-view :is(.missing,.read-error,.compact-change) {
+    color:var(--navy-warning);
+  }
+  html body :is(.notice,.btn-detail-edit.btn-detail-edit--panel) {
+    background:var(--navy-wash);
+    color:var(--navy-ink);
+    border-color:var(--navy-rule);
+  }
+  html body :is(nav a,main a.btn-detail-edit.btn-detail-edit--panel) {color:var(--navy-action);}
+  html body :is(header,main) .leaflet-control-zoom :is(a,span) {color:var(--navy-on-action);}
 }
