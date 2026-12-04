@@ -20,7 +20,7 @@ APPROVED = {
 }
 # Canonical public map-only projections independently matched to APPROVED blobs.
 PROJECTION_SHA256 = {'261104': 'a8f84e74d06827ac908cb047efa910ab72049da86e57cac41278412bba373a71', '261105': '614121df3f1af471fb64ae941b4e30b2a377d7d2d13e4c1a28b85a9bea6996dd', '261106': '4c57af8e91c6ff0403fa4a8643f993f4b9a14d4fbbc4e9297e7d4d17a598e92d'}
-MAP_PAGE_SHA256 = {'261104': 'c655061a75107f913a344c3a716fd47b81a2602819f4a2e069bccee37692286f', '261105': '6d3e12c19177e4b6352fb5a11bd22bcface7b2ee3ede539c53491843fef9ea8a', '261106': 'bfaff69107d0ca5cb20507328d24d841fb7176b2f9a812eff1b49e62e7650377'}
+MAP_PAGE_SHA256 = {'261104': '56f16c2dd3e41dfe964664e3f5ac7393db9cb1ffd833219cbb5c8da2afe53ea7', '261105': '4ef6cf069ce9b3593c15172334b1766072e5e2c7d4b1482823558c603c480298', '261106': '34f0ea454d1b68966da20a1bacca5a4f8db6a20bac6b2015e73c808dc910b9e9'}
 BASE = '/ippatsu-share-pages/portal/archive/'
 
 
@@ -153,7 +153,7 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,att
 var bounds=[];POINTS.forEach(function(p){var content=document.createElement('div');var a=document.createElement('a');a.href='#map-'+p.management_no;a.textContent=p.name+' / '+p.management_no;content.appendChild(a);L.marker([p.lat,p.lng]).addTo(map).bindPopup(content);bounds.push([p.lat,p.lng]);});
 if(bounds.length)map.fitBounds(bounds,{padding:[30,30],maxZoom:17});
 ''' + portal.two_map_click_handler_js()
-    body = f'<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{day} · アーカイブ詳細</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>' + css + portal.two_map_tooltip_css() + '</style></head><body>'
+    body = f'<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{day} · アーカイブ詳細</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>' + css + portal.two_map_tooltip_css() + '</style><link rel="stylesheet" data-archive-screen="navy" href="/ippatsu-share-pages/portal/assets/archive-screen.css"></head><body>'
     body += f'<nav><a href="{BASE}{day}/view.html">保存済み離隔表・指示書へ戻る</a> · <a href="{BASE}">アーカイブ一覧</a></nav><h1>20{day[:2]}年{int(day[2:4])}月{int(day[4:])}日 地図</h1>'
     body += '<p class="notice">当時の公開共有ページから確認できた地図だけを表示しています。数量・実績・現場条件は復元していません。保存済み離隔表・指示書は上のリンクからご確認ください。</p><h2>全体地図</h2><div id="share-map" role="application" aria-label="全体地図"></div>'
     body += ''.join(cards) + '<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>' + js + '</script></body></html>'
