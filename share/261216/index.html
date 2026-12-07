@@ -463,23 +463,26 @@ body {
   <div class="card-head">
     <div class="card-title-row"><h2 class="card-title">出谷49G1～49G1S1</h2></div>
     <p class="item-mgmt">51409718</p>
-    
+
     <div class="card-actions">
-      <button type="button" class="btn btn-map btn-map-single btn-map-disabled" disabled aria-disabled="true" title="若番・老番の座標がありません">地図を開く</button>
-      <button type="button" class="btn btn-map btn-map-two btn-map-disabled" disabled aria-disabled="true" title="若番・老番の両方の座標が必要です">2点地図を開く</button>
+      <a class="btn btn-map btn-map-single" href="https://www.google.com/maps?q=33.9491,135.712" target="_blank" rel="noopener noreferrer">地図を開く</a>
+      <button type="button" class="btn btn-map btn-map-two" data-two-open data-two-wrap="two-wrap-0" data-two-map="share-two-map-0" data-two-json="two-geo-0" aria-expanded="false" aria-controls="two-wrap-0">2点地図を開く</button>
       <button type="button" class="btn btn-note" aria-expanded="false"
         aria-controls="note-0" data-note-toggle>現場指示</button>
     </div>
   </div>
-  
-  
+  <script type="application/json" id="two-geo-0">{"a":{"name":"出谷49G1G9","lat":33.94938,"lng":135.71327},"b":{"name":"出谷49G1S1","lat":33.94911,"lng":135.71222}}</script>
+
+  <div class="two-map-wrap" id="two-wrap-0" hidden>
+    <div id="share-two-map-0" class="share-two-map-canvas" role="application" aria-label="2点地図"></div>
+  </div>
   <div class="note-panel" id="note-0" hidden><div class="instr-scroll"><table class="instr-table instr-summary"><tbody><tr><th>管理番号</th><td>51409718</td></tr><tr><th>処理方法</th><td>—</td></tr><tr><th>B車</th><td>未設定</td></tr><tr><th>道幅</th><td>未設定</td></tr><tr><th>傾斜</th><td>傾</td></tr></tbody></table><p class="instr-cut-caption">枝切り・根切り（本数）</p><table class="instr-table instr-cut"><thead><tr><th scope="col">区分</th><th scope="col">枝切り</th><th scope="col">根切り</th></tr></thead><tbody><tr><th>〜10未満</th><td data-quantity-field="branch_cut_under_10" data-quantity-state="confirmed">2</td><td data-quantity-field="root_cut_under_10" data-quantity-state="unknown">0</td></tr><tr><th>〜20未満</th><td data-quantity-field="branch_cut_10_20" data-quantity-state="confirmed">5</td><td data-quantity-field="root_cut_10_20" data-quantity-state="unknown">0</td></tr><tr><th>〜30未満</th><td data-quantity-field="branch_cut_20_30" data-quantity-state="unknown">0</td><td data-quantity-field="root_cut_20_30" data-quantity-state="unknown">0</td></tr><tr><th>〜40未満</th><td data-quantity-field="branch_cut_30_40" data-quantity-state="unknown">0</td><td data-quantity-field="root_cut_30_40" data-quantity-state="unknown">0</td></tr><tr><th>〜50未満</th><td data-quantity-field="branch_cut_40_50" data-quantity-state="unknown">0</td><td data-quantity-field="root_cut_40_50" data-quantity-state="unknown">0</td></tr><tr><th>50以上</th><td data-quantity-field="branch_cut_over_50" data-quantity-state="confirmed">1</td><td data-quantity-field="root_cut_over_50" data-quantity-state="unknown">0</td></tr><tr class="instr-cut-total"><th scope="row">合計</th><td>8</td><td>0</td></tr></tbody></table><p class="instr-cut-caption">その他伐採</p><table class="instr-table instr-other"><tbody><tr><th>柴伐採面積</th><td data-quantity-field="brush_area_m2" data-quantity-state="unknown">0</td></tr><tr><th>竹伐採本数</th><td data-quantity-field="bamboo_count" data-quantity-state="unknown">0</td></tr><tr><th>つる伐採箇所数</th><td data-quantity-field="vine_locations" data-quantity-state="unknown">0</td></tr></tbody></table></div><div class="photo-ledger-input-footer"><a class="btn btn-photo-ledger-input" href="instructions/?management_no=51409718">指示書</a><a class="btn btn-photo-ledger-input" href="../../portal/shared-ledger/input.html?date=261216&amp;management_no=51409718&amp;ui=20261203-cut-details-r1" style="margin-top:6px">台帳入力</a></div></div>
 </article>
 <article class="card" data-card-index="1" data-date="261216" data-management-no-key="51405579" data-management-no="51405579" id="case-51405579">
   <div class="card-head">
     <div class="card-title-row"><h2 class="card-title">出谷34～35</h2></div>
     <p class="item-mgmt">51405579</p>
-    
+
     <div class="card-actions">
       <a class="btn btn-map btn-map-single" href="https://www.google.com/maps?q=33.9495,135.726" target="_blank" rel="noopener noreferrer">地図を開く</a>
       <button type="button" class="btn btn-map btn-map-two" data-two-open data-two-wrap="two-wrap-1" data-two-map="share-two-map-1" data-two-json="two-geo-1" aria-expanded="false" aria-controls="two-wrap-1">2点地図を開く</button>
@@ -488,7 +491,7 @@ body {
     </div>
   </div>
   <script type="application/json" id="two-geo-1">{"a":{"name":"出谷34","lat":33.94929,"lng":135.72669},"b":{"name":"出谷35","lat":33.94953,"lng":135.7264}}</script>
-  
+
   <div class="two-map-wrap" id="two-wrap-1" hidden>
     <div id="share-two-map-1" class="share-two-map-canvas" role="application" aria-label="2点地図"></div>
   </div>
@@ -498,7 +501,7 @@ body {
   <div class="card-head">
     <div class="card-title-row"><h2 class="card-title">出谷14～15</h2></div>
     <p class="item-mgmt">51405561</p>
-    
+
     <div class="card-actions">
       <a class="btn btn-map btn-map-single" href="https://www.google.com/maps?q=33.9511,135.734" target="_blank" rel="noopener noreferrer">地図を開く</a>
       <button type="button" class="btn btn-map btn-map-two" data-two-open data-two-wrap="two-wrap-2" data-two-map="share-two-map-2" data-two-json="two-geo-2" aria-expanded="false" aria-controls="two-wrap-2">2点地図を開く</button>
@@ -507,7 +510,7 @@ body {
     </div>
   </div>
   <script type="application/json" id="two-geo-2">{"a":{"name":"出谷14","lat":33.95076,"lng":135.73439},"b":{"name":"出谷15","lat":33.95109,"lng":135.73419}}</script>
-  
+
   <div class="two-map-wrap" id="two-wrap-2" hidden>
     <div id="share-two-map-2" class="share-two-map-canvas" role="application" aria-label="2点地図"></div>
   </div>
@@ -517,7 +520,7 @@ body {
   <div class="card-head">
     <div class="card-title-row"><h2 class="card-title">出谷5～6</h2></div>
     <p class="item-mgmt">51405552</p>
-    
+
     <div class="card-actions">
       <a class="btn btn-map btn-map-single" href="https://www.google.com/maps?q=33.9515,135.737" target="_blank" rel="noopener noreferrer">地図を開く</a>
       <button type="button" class="btn btn-map btn-map-two" data-two-open data-two-wrap="two-wrap-3" data-two-map="share-two-map-3" data-two-json="two-geo-3" aria-expanded="false" aria-controls="two-wrap-3">2点地図を開く</button>
@@ -526,7 +529,7 @@ body {
     </div>
   </div>
   <script type="application/json" id="two-geo-3">{"a":{"name":"出谷5","lat":33.95177,"lng":135.73714},"b":{"name":"出谷6","lat":33.95147,"lng":135.7369}}</script>
-  
+
   <div class="two-map-wrap" id="two-wrap-3" hidden>
     <div id="share-two-map-3" class="share-two-map-canvas" role="application" aria-label="2点地図"></div>
   </div>
@@ -536,7 +539,7 @@ body {
   <div class="card-head">
     <div class="card-title-row"><h2 class="card-title">出谷2～3</h2></div>
     <p class="item-mgmt">51405549</p>
-    
+
     <div class="card-actions">
       <a class="btn btn-map btn-map-single" href="https://www.google.com/maps?q=33.9526,135.737" target="_blank" rel="noopener noreferrer">地図を開く</a>
       <button type="button" class="btn btn-map btn-map-two" data-two-open data-two-wrap="two-wrap-4" data-two-map="share-two-map-4" data-two-json="two-geo-4" aria-expanded="false" aria-controls="two-wrap-4">2点地図を開く</button>
@@ -545,7 +548,7 @@ body {
     </div>
   </div>
   <script type="application/json" id="two-geo-4">{"a":{"name":"出谷2","lat":33.95283,"lng":135.73749},"b":{"name":"出谷3","lat":33.95258,"lng":135.73743}}</script>
-  
+
   <div class="two-map-wrap" id="two-wrap-4" hidden>
     <div id="share-two-map-4" class="share-two-map-canvas" role="application" aria-label="2点地図"></div>
   </div>
@@ -553,8 +556,8 @@ body {
 </article>
   <section class="map-section" aria-labelledby="map-heading">
     <h2 id="map-heading">全体地図</h2>
-    <!-- share-multipin-debug: points=4 markers=4 duplicate_coordinate_groups=0 stacked_point_count=0 -->
-    <div id="share-map" role="application" aria-label="全径間の位置" data-point-count="4"></div>
+    <!-- share-multipin-debug: points=5 markers=5 duplicate_coordinate_groups=0 stacked_point_count=0 -->
+    <div id="share-map" role="application" aria-label="全径間の位置" data-point-count="5"></div>
   </section>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
@@ -563,7 +566,7 @@ body {
 <script>
 (function() {
   function initShareMultipinMap() {
-    var POINTS = [{"name":"出谷34～35","lat":33.94929,"lng":135.72669,"management_no":"51405579"},{"name":"出谷14～15","lat":33.95076,"lng":135.73439,"management_no":"51405561"},{"name":"出谷5～6","lat":33.95177,"lng":135.73714,"management_no":"51405552"},{"name":"出谷2～3","lat":33.95283,"lng":135.73749,"management_no":"51405549"}];
+    var POINTS = [{"name":"出谷49G1～49G1S1","lat":33.94938,"lng":135.71327,"management_no":"51409718"},{"name":"出谷34～35","lat":33.94929,"lng":135.72669,"management_no":"51405579"},{"name":"出谷14～15","lat":33.95076,"lng":135.73439,"management_no":"51405561"},{"name":"出谷5～6","lat":33.95177,"lng":135.73714,"management_no":"51405552"},{"name":"出谷2～3","lat":33.95283,"lng":135.73749,"management_no":"51405549"}];
     document.querySelectorAll("[data-note-toggle]").forEach(function(btn) {
       var id = btn.getAttribute("aria-controls");
       var panel = id && document.getElementById(id);
@@ -731,7 +734,7 @@ body {
   });
 })();
 </script>
-<script id="shared-ledger-config" type="application/json">{"date":"261216","api":"https://evmgsqdrojxppxknrzfk.supabase.co/functions/v1/photo-ledger-v2","cases":[{"cs":"51409718","label":"出谷49G1～49G1S1","base":{"E10":2,"E20":5,"E30":null,"E40":null,"E50":null,"E60":1,"N10":null,"N20":null,"N30":null,"N40":null,"N50":null,"N60":null,"SB":null,"TK":null,"TR":null}},{"cs":"51405579","label":"出谷34～35","base":{"E10":null,"E20":null,"E30":null,"E40":null,"E50":null,"E60":null,"N10":25,"N20":null,"N30":null,"N40":null,"N50":null,"N60":null,"SB":42,"TK":null,"TR":null}},{"cs":"51405561","label":"出谷14～15","base":{"E10":null,"E20":null,"E30":5,"E40":4,"E50":null,"E60":null,"N10":null,"N20":null,"N30":null,"N40":null,"N50":null,"N60":null,"SB":null,"TK":null,"TR":null}},{"cs":"51405552","label":"出谷5～6","base":{"E10":null,"E20":2,"E30":2,"E40":null,"E50":1,"E60":null,"N10":null,"N20":null,"N30":null,"N40":null,"N50":null,"N60":null,"SB":null,"TK":null,"TR":null}},{"cs":"51405549","label":"出谷2～3","base":{"E10":null,"E20":null,"E30":null,"E40":null,"E50":null,"E60":null,"N10":null,"N20":null,"N30":null,"N40":null,"N50":null,"N60":null,"SB":null,"TK":null,"TR":null}}]}</script>
+<script id="shared-ledger-config" type="application/json">{"date":"261216","api":"https://evmgsqdrojxppxknrzfk.supabase.co/functions/v1/photo-ledger-v2","cases":[{"cs":"51409718","label":"出谷49G1～49G1S1","base":{"E10":2,"E20":5,"E30":null,"E40":null,"E50":null,"E60":1,"N10":null,"N20":null,"N30":null,"N40":null,"N50":null,"N60":null,"SB":null,"TK":null,"TR":null},"binding":"809c3a7b6174969beca02bc1d475644eebecf36b7680d2cba1fe816868b7ac59"},{"cs":"51405579","label":"出谷34～35","base":{"E10":null,"E20":null,"E30":null,"E40":null,"E50":null,"E60":null,"N10":25,"N20":null,"N30":null,"N40":null,"N50":null,"N60":null,"SB":42,"TK":null,"TR":null},"binding":"0c3ae6d8462d5de5d32bea9e613912e91f363065ca8f30ee391b12267b3ba621"},{"cs":"51405561","label":"出谷14～15","base":{"E10":null,"E20":null,"E30":5,"E40":4,"E50":null,"E60":null,"N10":null,"N20":null,"N30":null,"N40":null,"N50":null,"N60":null,"SB":null,"TK":null,"TR":null},"binding":"5f6209bff0827f3ab56aa53668167982ab5ebce3c6fe4064b961b5dc606018bf"},{"cs":"51405552","label":"出谷5～6","base":{"E10":null,"E20":2,"E30":2,"E40":null,"E50":1,"E60":null,"N10":null,"N20":null,"N30":null,"N40":null,"N50":null,"N60":null,"SB":null,"TK":null,"TR":null},"binding":"e70002811cc76f56289e1894b6be671398b5a9184468bc8f7651e0066b77b474"},{"cs":"51405549","label":"出谷2～3","base":{"E10":null,"E20":null,"E30":null,"E40":null,"E50":null,"E60":null,"N10":null,"N20":null,"N30":null,"N40":null,"N50":null,"N60":null,"SB":null,"TK":null,"TR":null},"binding":"4ecd44e4780f8f45d7f7face169079700167c014a299164682fb028a85aeea18"}]}</script>
 <script type="module" src="../../portal/shared-ledger/views.mjs?v=20261203-cut-details-r1"></script>
 </body>
 </html>
