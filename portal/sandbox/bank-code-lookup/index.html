@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>金融機関・支店コード検索｜砂場</title>
+<link rel="stylesheet" href="./style.css">
+<script src="./bank-data.js" defer></script>
+<script src="./app.js" defer></script>
+</head>
+<body>
+<main>
+<a class="back" href="../">‹ 砂場に戻る</a>
+<h1>金融機関・支店<br class="mobile">コード検索</h1>
+<p class="intro">通帳の名称から、承諾書に転記するコードを調べます。</p>
+<div class="steps">
+<section aria-labelledby="bank-title">
+<h2 id="bank-title"><span>1</span><label for="bank">金融機関</label></h2>
+<input id="bank" type="search" placeholder="例　南都銀行・なんと・0162" autocomplete="off" maxlength="60" disabled>
+<p id="bank-status" class="status" role="status">金融機関データを読み込んでいます。</p>
+<ul id="bank-options" class="options" aria-label="金融機関の候補"></ul>
+</section>
+<section id="branch-section" aria-labelledby="branch-title">
+<h2 id="branch-title"><span>2</span><label for="branch">支店</label></h2>
+<input id="branch" type="search" placeholder="例　五条・ごじょう・580" autocomplete="off" maxlength="60" disabled>
+<p id="branch-status" class="status" role="status">金融機関を選ぶと検索できます。</p>
+<ul id="branch-options" class="options" aria-label="支店の候補"></ul>
+</section>
+</div>
+<p id="postal" class="postal" role="status" tabindex="-1" hidden>ゆうちょ銀行を選択しました。この承諾書では、ゆうちょ銀行の専用欄に通帳の記号・番号を記入してください。</p>
+<section id="result" class="result" aria-labelledby="result-title" tabindex="-1" hidden>
+<h2 id="result-title">承諾書に転記するコード</h2>
+<dl>
+<div><dt>金融機関コード（4桁）</dt><dd id="bank-code"></dd><dd id="bank-name"></dd></div>
+<div><dt>支店コード（3桁）</dt><dd id="branch-code"></dd><dd id="branch-name"></dd></div>
+</dl>
+</section>
+<footer>
+データ版 <time datetime="2026-08-24">2026年8月24日</time> · <a href="https://github.com/zengin-code/zengin-js">ZenginCode</a>（<a href="./LICENSE-ZenginCode.txt">MIT</a>）<br>
+原データ提供元 <a href="http://ykaku.net/ginkokensaku/index.php">金融機関コード・銀行コード検索</a>
+</footer>
+<noscript>検索にはブラウザの JavaScript が必要です。</noscript>
+</main>
+</body>
+</html>
