@@ -1,0 +1,25 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>261215 指示書</title><style>body{font-family:system-ui,sans-serif;margin:0;background:#f1f5f9;color:#172534}main,header{max-width:1050px;margin:auto;padding:16px}a{color:#0755a1}table{border-collapse:collapse;width:100%;background:white}th,td{border:1px solid #cbd5e1;padding:9px;text-align:left;overflow-wrap:anywhere}.scroll{overflow-x:auto}.saved-ledger-status{font-size:.85rem;color:#475569}.card{width:auto!important}h1{font-size:1.3rem}.view-help{font-size:.9rem}.view-nav{display:flex;gap:8px;flex-wrap:wrap}.view-nav>a{display:inline-flex;padding:10px 14px;border:1px solid #93c5fd;border-radius:8px;background:white;color:#0755a1;text-decoration:none}</style><link rel="stylesheet" href="../../../portal/shared-ledger/daily-hallmark-r2.css?v=20261203-cut-details-r1"><link rel="stylesheet" href="../../../portal/shared-ledger/daily-field-layout-r1.css?v=20261203-cut-details-r1"><link rel="stylesheet" href="../../../portal/case-note-editor/instruction-memos-r1.css"></head><body data-share-view="instructions"><header><nav class="view-nav"><a href="../">共有ページに戻る</a><a id="ledger-input-top" href="#">台帳入力</a></nav><h1>指示書</h1><p>閲覧用。変更・追加は新版台帳で入力し、ポータル保存後に反映します。</p></header><main><div id="error" role="alert"></div><div id="content"></div>
+<section aria-labelledby="permanent-note-heading">
+  <h2 id="permanent-note-heading">恒久メモ <button type="button" id="permanent-note-edit" aria-label="恒久メモを編集" hidden>✎</button></h2>
+  <p id="permanent-note-text" style="white-space:pre-wrap"></p>
+  <div id="permanent-note-draft" hidden>
+    <label for="permanent-note-value">恒久メモ</label>
+    <textarea id="permanent-note-value" rows="4" maxlength="10000"></textarea>
+    <button id="permanent-note-save" type="button">保存</button>
+    <button id="permanent-note-cancel" type="button">キャンセル</button>
+  </div>
+  <p id="permanent-note-status" role="status"></p>
+</section>
+
+<section aria-labelledby="next-note-heading">
+  <h2 id="next-note-heading">次回メモ <button type="button" id="next-note-edit" aria-label="次回メモを編集" hidden>✎</button></h2>
+  <p id="next-note-text" style="white-space:pre-wrap"></p>
+  <div id="next-note-draft" hidden>
+    <label for="next-note-value">次回メモ</label>
+    <textarea id="next-note-value" rows="4" maxlength="10000"></textarea>
+    <button id="next-note-save" type="button">保存</button>
+    <button id="next-note-cancel" type="button">キャンセル</button>
+  </div>
+  <p id="next-note-status" role="status"></p>
+</section>
+<script type="module" src="../../../portal/case-note-editor/permanent-preview.js?v=2"></script><script id="permanent-note-data" type="application/json">{"51406135": {"case_id": "d81de25d-8c93-4f69-8ec2-69066c5f84d1", "body": ""}, "51410294": {"case_id": "db332b2d-c681-5d80-a280-b6d6ae5de821", "body": ""}, "51410293": {"case_id": "de1a424b-958c-4e99-a034-dbc6fb5de6fe", "body": ""}, "51406086": {"case_id": "538942ba-7679-46ff-94cc-628d9cd17a43", "body": ""}}</script></main><script id="shared-ledger-config" type="application/json">{"date":"261215","api":"https://evmgsqdrojxppxknrzfk.supabase.co/functions/v1/photo-ledger-v2","cases":[{"cs":"51406135","label":"西川125～127","base":{"E10":null,"E20":null,"E30":null,"E40":null,"E50":null,"E60":null,"N10":null,"N20":null,"N30":null,"N40":null,"N50":null,"N60":null,"SB":null,"TK":null,"TR":null}},{"cs":"51410294","label":"西川　93N2～93N3","base":{"E10":null,"E20":null,"E30":null,"E40":null,"E50":null,"E60":null,"N10":null,"N20":null,"N30":null,"N40":null,"N50":null,"N60":null,"SB":null,"TK":null,"TR":null}},{"cs":"51410293","label":"西川93N3～93N4","base":{"E10":null,"E20":null,"E30":null,"E40":null,"E50":null,"E60":null,"N10":null,"N20":null,"N30":null,"N40":null,"N50":null,"N60":null,"SB":null,"TK":null,"TR":null}},{"cs":"51406086","label":"西川77～78","base":{"E10":null,"E20":null,"E30":null,"E40":null,"E50":null,"E60":null,"N10":null,"N20":null,"N30":null,"N40":null,"N50":null,"N60":null,"SB":null,"TK":null,"TR":null}}]}</script><script type="module" src="../../../portal/shared-ledger/views.mjs?v=20261203-cut-details-r1"></script></body></html>
