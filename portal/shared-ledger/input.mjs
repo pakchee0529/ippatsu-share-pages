@@ -7,6 +7,7 @@ import {printedPhotoGrid} from './print-order.mjs?v=20261203-cut-details-r1';
 import {allocateDetails,undoAllocation} from './allocation.mjs?v=20261203-cut-details-r1';
 import {equipmentSpec} from './special-summary.mjs?v=20261203-cut-details-r1';
 import {context,request,date,cs,rememberContext} from './runtime-context.mjs?v=20261203-cut-details-r1';
+import {mountGuardActual} from './guard-actual.mjs?v=20261211-guard-actual-r1';
 import {fromNative,toNative} from './native-adapter.mjs?v=20261203-cut-details-r1';
 import {fixture,CUTS,PAIRS,CODES,SPECIAL,SPECIES,KEY,DRAFT_KEY,copy,label,uid,blankPair,pairActive,diameterOptions,allDiameters,seed,validate,load,loadDraft,save,saveDraft,reset,restorePrevious,projection,issues,addPhotos,syncCut,movePair,applyBanner,refCount,parsePhotoNumbers,additionalBalance,ensureAdditionalRows,transportVehicle,TAB_DRAFT_PREFIX,preserveDraft,listDrafts} from './input-model.mjs?v=20261203-cut-details-r1';
 import {readContext} from './offline-context.mjs?v=20261203-cut-details-r1';
@@ -117,6 +118,8 @@ function assertCompleteLinkedChanges(d){ops.assertReady(d);}
 if(hasPending(localStorage,date,cs,context.case.case_id)){blocked=true;render();say('前回の保存結果が未確認です。入力は保持しています。通信復帰後に保存済みを再読込してください',true);}
 if(context.offline&&!blocked)say((navigator.onLine===false?'オフライン：':'通信確認待ち：')+'端末の案件情報と下書きを復元しました。通信復帰後にポータル保存してください');
 if(context.cacheError)say(context.cacheError+'。現在の入力は保持しています',true);
+
+mountGuardActual($('#guard-actual'), {request, workDay: date, managementNo: cs, getDesign: () => saved.designNo});
 
 const offlineStatus=document.createElement('p');offlineStatus.id='offline-status';offlineStatus.className='muted';document.querySelector('.save-controls').append(offlineStatus);Promise.resolve(window.ledgerOfflineReady).then(ready=>{offlineStatus.textContent=ready&&!context.cacheError?'オフライン準備済み（この案件・端末）':'オフライン準備未完了：通信できる状態で再読み込みしてください';});
 
