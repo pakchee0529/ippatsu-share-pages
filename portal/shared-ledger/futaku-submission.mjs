@@ -8,6 +8,18 @@ const codes = [...['E','N'].flatMap(k => [10,20,30,40,50,60].map(n => k+n)), 'TK
 const columns = [...codes,'transport','guard','photos'];
 const axis = [348,393,438,483,528,573,618,663,708,753,798,843,888,933,978,1113,1158,1204];
 const profiles = {
+  '6399': {
+    sha:'33a603093f696f2282e62b08ff9deada79b045c7abe8e61e050f48984c53d952',
+    rows:[
+      {number:'51403607',photo:0,y:432,baseline:'90c61c4a1a254aca4081c8d447970a488ffb9e07069e1e489957acbeea8da805'},
+      {number:'51403609',photo:10,y:482,baseline:'745e8e9d4479d4517dbef3ab10fa165b6ca98bee32d02e366833f928c7bfb43e'},
+      {number:'51403612',photo:6,y:532,baseline:'134519fa114fc0c857bbe69dddca83d4f38d6d6063c040aba22634b0895ddaaa'},
+      {number:'51403719',photo:10,y:582,baseline:'fdacf7f684896403398f5328da3076322c93beb8bd60d817ea4681a6f92a9d8b'},
+      {number:'51403721',photo:9,y:632,baseline:'53df0bf9673fc5710643dcf327af315c1c92cb4d3104b2481ea108bae7683c35',
+        sourceCorrections:{N20:{printed:14,confirmed:4}}},
+    ],
+    total:1073, dx:0
+  },
   '6349': {
     sha: '3d0eef82fb767f78fb9c9370df7cac04df6d753b1b8de314e65e611c5353253f',
     rows: [
@@ -130,7 +142,11 @@ export function submissionEdits(design, rows, confirmed={}) {
     const row = rows.find(item=>item.number===position.number), extra = confirmed[row.number]??{};
     const values = {...row.final,...(extra.quantities??{}), photos:extra.photos??row.photos};
     for (const field of ['transport','guard']) if (extra[field]!==undefined) values[field]=extra[field];
+    // The paper may still show a value corrected when the order was accepted.
     const before = {...row.initial, photos:position.photo};
+    for (const [code, correction] of Object.entries(position.sourceCorrections??{})) {
+      before[code] = correction.printed;
+    }
     const dates = extra.workDates??[dateLabel(row.day)];
     if (!Array.isArray(dates) || dates.length<1 || dates.length>3 || !dates.every(d=>/^(?:[1-9]|1[0-2])\/(?:[1-9]|[12]\d|3[01])$/.test(d))) {
       throw Error('伐採日は月/日で3日分まで入力してください。');
@@ -161,9 +177,10 @@ async function originalHash(bytes) {
 
 async function verifyBaseline(profile, rows) {
   for (const row of rows) {
-    const expected = profile.rows.find(position=>position.number===row.number).baseline;
+    const position = profile.rows.find(position=>position.number===row.number);
     const serialized = codes.map(code=>row.initial[code]).join(',');
-    if (await originalHash(new TextEncoder().encode(serialized)) !== expected) {
+    if (await originalHash(new TextEncoder().encode(serialized)) !== position.baseline ||
+        Object.entries(position.sourceCorrections??{}).some(([code, correction])=>row.initial[code]!==correction.confirmed)) {
       throw Error(row.number+' の元数量が確認済みの付託原本と異なります。');
     }
   }
@@ -254,6 +271,11 @@ export function attachSubmissionButton(container, design, loadRows) {
       for (const row of rows) {
         const group=el('fieldset'), legend=el('legend',row.number+'・台帳版 '+row.revision);
         group.append(legend,el('p','枝切り写真 '+row.photos+'枚・離隔 '+row.clearance+'m'));
+        const corrections = profiles[design].rows.find(position=>position.number===row.number).sourceCorrections;
+        if (corrections) {
+          group.append(el('p',Object.entries(corrections).map(([code, {printed, confirmed}])=>
+            '原票の訂正 '+quantityLabel(code)+' '+printed+' → '+confirmed+quantityUnit(code)).join('、')));
+        }
         const changes=codes.filter(code=>row.initial[code]!==row.final[code]);
         if (changes.length) group.append(el('p',changes.map(code=>quantityLabel(code)+' '+row.initial[code]+' → '+row.final[code]+quantityUnit(code)).join('、')));
         const fields={};
