@@ -95,6 +95,12 @@
       instruction.href = item.instructions_html ? `/ippatsu-share-pages/portal/archive/${item.date}/view.html?document=instructions#${item.anchor}` : item.instructions_href;
       if (location.protocol === 'file:') instruction.href = item.instructions_html ? `?document=instructions#${item.anchor}` : 'https://pakchee0529.github.io' + item.instructions_href;
       meta.append(instruction);
+      if (!instructionMode && item.design_key && location.protocol !== 'file:') {
+        const url = new URL('/ippatsu-share-pages/portal/shared-ledger/futaku-submission.mjs?v=20261203-cut-details-r1', location.href);
+        void import(url.href).then(({attachSubmissionButton,archivedSubmissionRows})=>{
+          attachSubmissionButton(meta,item.design_key,()=>archivedSubmissionRows(item.design_key,catalog.cases));
+        }).catch(()=>{ /* Archive viewing still works if PDF assets are unavailable. */ });
+      }
       if (item.reference_href) {
         const reference = el('a', '地図・現場条件（従来表示）', 'button secondary');
         reference.href = location.protocol === 'file:' ? 'https://pakchee0529.github.io' + item.reference_href : item.reference_href;
