@@ -9,6 +9,21 @@ import re,json
 
 CODES=['E10','E20','E30','E40','E50','E60','N10','N20','N30','N40','N50','N60','SB','TK','TR']
 ASSET_VERSION='20261203-cut-details-r1'
+# The input guard was released separately from the daily views. Keep each
+# asset pinned, including the version in transitive imports and the offline shell.
+INPUT_VERSION = '20261211-guard-actual-r1'
+INPUT_MODULES = frozenset({'input-bootstrap.mjs', 'input.mjs', 'guard-actual.mjs'})
+
+
+def _check_asset_version(ref):
+    path, separator, query = ref.partition('?')
+    name = path.removeprefix('./')
+    version = INPUT_VERSION if name in INPUT_MODULES else ASSET_VERSION
+    if '/' in name or '\\' in name or not separator or query != 'v=' + version:
+        raise ValueError('Mixed ledger asset generation: ' + ref)
+    return name
+
+
 SCREEN_STYLESHEET='daily-hallmark-r2.css'
 FIELD_LAYOUT_START='261120'
 FIELD_LAYOUT_STYLESHEET='daily-field-layout-r1.css'
@@ -23,20 +38,48 @@ def field_layout_link(prefix: str, date: str) -> str:
     return f'<link rel="stylesheet" href="{prefix}{FIELD_LAYOUT_STYLESHEET}?v={ASSET_VERSION}">'
 FIELDS=['branch_cut_under_10','branch_cut_10_20','branch_cut_20_30','branch_cut_30_40','branch_cut_40_50','branch_cut_over_50','root_cut_under_10','root_cut_10_20','root_cut_20_30','root_cut_30_40','root_cut_40_50','root_cut_over_50','brush_area_m2','bamboo_count','vine_locations']
 def validate_asset_generation(root):
-    assets=root/'portal'/'shared-ledger'
-    html=(assets/'input.html').read_text(encoding='utf-8')
-    if 'input-bootstrap.mjs?v='+ASSET_VERSION not in html:raise ValueError('Ledger input generation mismatch')
-    worker=(assets/'sw.js').read_text(encoding='utf-8')
-    if "ippatsu-shared-ledger-"+ASSET_VERSION not in worker:raise ValueError('Offline cache generation mismatch')
-    names=json.loads(re.search(r'const ASSETS=(\[.*?\]);',worker,re.S)[1])
-    for name in names:
-        if not (assets/name.split('?')[0]).is_file():raise ValueError('Missing offline shell asset: '+name)
-        if name.endswith('.mjs') or '.mjs?' in name or '.css?' in name:
-            if '?v='+ASSET_VERSION not in name:raise ValueError('Offline asset generation mismatch: '+name)
+    assets = root / 'portal' / 'shared-ledger'
+    html = (assets / 'input.html').read_text(encoding='utf-8')
+    worker = (assets / 'sw.js').read_text(encoding='utf-8')
+    cache = re.search(r"""const\s+CACHE\s*=\s*['"]([^'"]+)['"]""", worker)
+    if not cache or cache[1] != 'ippatsu-shared-ledger-' + INPUT_VERSION:
+        raise ValueError('Offline cache generation mismatch')
+    match = re.search(r'const ASSETS=(\[.*?\]);', worker, re.S)
+    if not match:
+        raise ValueError('Missing ledger asset list')
+    names = json.loads(match[1])
+    shell = set()
+    for ref in names:
+        name = 'input.html' if ref == './input.html' else _check_asset_version(ref)
+        if name in shell or not (assets / name).is_file():
+            raise ValueError('Missing or duplicate offline shell asset: ' + name)
+        shell.add(name)
+    if not (INPUT_MODULES | {'input.html'}) <= shell:
+        raise ValueError('Incomplete ledger input shell')
+    def refs(text):
+        return re.findall(r"""(?:src|href)=["']([^"']+\.(?:mjs|css)(?:\?[^"']*)?)["']""", text)
+    entry = {_check_asset_version(ref) for ref in refs(html)}
+    if 'input-bootstrap.mjs' not in entry or not entry <= shell:
+        raise ValueError('Ledger input generation mismatch')
     for path in assets.glob('*.mjs'):
-        if re.search(r'[?&]ui=\d',path.read_text(encoding='utf-8')):raise ValueError('Hardcoded input-link generation: '+path.name)
-        for target in re.findall(r"['\"](\./[^'\"]+\.mjs(?:\?[^'\"]*)?)['\"]",path.read_text(encoding='utf-8')):
-            if not target.endswith('?v='+ASSET_VERSION):raise ValueError('Mixed ledger module generation: '+target)
+        text = path.read_text(encoding='utf-8')
+        if re.search(r'[?&]ui=\d', text):
+            raise ValueError('Hardcoded input-link generation: ' + path.name)
+        for target in re.findall(r"""['"](\./[^'"]+\.mjs(?:\?[^'"]*)?)['"]""", text):
+            _check_asset_version(target)
+
+
+def _with_assistant_link(text, date):
+    """The company generator supplies the same navigation with only the TOP link."""
+    def complete(match):
+        nav = match[0]
+        if 'href="../../portal/"' not in nav or 'href="../../portal/assistant/' in nav:
+            return nav
+        link = f'  <a href="../../portal/assistant/?date={date}">この日の予定を相談</a>'
+        return nav[:-len('</nav>')].rstrip() + '\n' + link + '\n</nav>'
+    return re.sub(r'<nav class="share-quick-nav"[^>]*>.*?</nav>', complete, text,
+                  count=1, flags=re.S)
+
 
 def transform(root:Path,date:str,text:str,*,asset_root=None)->str:
     validate_asset_generation(asset_root or root)
@@ -65,6 +108,7 @@ def transform(root:Path,date:str,text:str,*,asset_root=None)->str:
     text=re.sub(r'<article\b[^>]*>.*?</article>',card_replace,text,flags=re.S)
     if len({e['cs'] for e in entries})!=len(entries):raise ValueError('Duplicate current CS; cannot bind ledger automatically')
     if not entries:return text
+    text = _with_assistant_link(text, date)
     config={'date':date,'api':'https://evmgsqdrojxppxknrzfk.supabase.co/functions/v1/photo-ledger-v2','cases':entries}
     text=re.sub(r'<script id="shared-ledger-config" type="application/json">.*?</script>\s*','',text,flags=re.S)
     text=re.sub(r'<script type="module" src="(?:assets/views.mjs|../../portal/shared-ledger/views.mjs)(?:\?[^"]*)?"></script>\s*','',text)

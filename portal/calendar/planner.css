@@ -89,3 +89,14 @@ button.day-cell { display: flex; flex-direction: column; align-items: stretch; j
     white-space: normal; overflow-wrap: anywhere;
   }
 }
+
+@media screen {
+  body .calendar-wrap {background:#fff;border:1px solid #c2d4d2;border-radius:12px}
+  body .month-nav :is(button,a) {min-height:44px; min-width:44px; border-radius:9px}
+  body .weekday-header {background:#edf5f4; font-weight:700}
+  body .calendar-grid .day-cell {border-color:#cbdcda; font-variant-numeric:tabular-nums}
+  body .calendar-grid .day-cell.today {background:#e1f3ef;box-shadow:inset 0 0 0 2px #007163}
+  body .tab-bar .tab.active {border-bottom:3px solid #006b60;font-weight:750}
+  body .fab {color:white; background:#006b60;box-shadow:0 5px 14px #12394333}
+  body .month-nav {flex-wrap:wrap;gap:6px}
+}

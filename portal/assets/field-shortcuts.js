@@ -1,4 +1,23 @@
 (() => {
+  // Add styling hooks to the generated date, retaining the original text and link.
+  for (const title of document.querySelectorAll('.card-list .card-title')) {
+    if (title.childElementCount) continue;
+    const parts = /^(\d{4}年\d{1,2}月\d{1,2}日)(\s+.*?)(\s+\d+件)?$/u.exec(title.textContent);
+    if (!parts) continue;
+    const date = document.createElement('span');
+    date.className = 'schedule-date';
+    date.textContent = parts[1];
+    const area = document.createElement('span');
+    area.className = 'schedule-area';
+    area.textContent = parts[2];
+    title.replaceChildren(date, area);
+    if (parts[3]) {
+      const count = document.createElement('span');
+      count.className = 'schedule-count';
+      count.textContent = parts[3];
+      title.append(count);
+    }
+  }
   const heading = document.getElementById('today-schedule-heading');
   const menu = document.getElementById('portal-menu-panel');
   if (menu && !menu.querySelector('[href="./assistant/?mode=search"]')) {

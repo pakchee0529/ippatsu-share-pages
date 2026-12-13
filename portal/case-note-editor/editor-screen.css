@@ -1,0 +1,13 @@
+@media screen {
+  * {box-sizing:border-box}
+  body {margin:0;background:#eff4f3;color:#142f38;font:16px/1.65 system-ui,"Yu Gothic",sans-serif}
+  main {max-width:44rem;margin:auto;padding:clamp(16px,4vw,32px)}
+  h1 {border-left:5px solid #006b60;padding-left:12px;font-size:1.5rem;line-height:1.4;overflow-wrap:anywhere}
+  #status:not(:empty) {padding:16px;background:#e0eeeb;border-radius:10px;overflow-wrap:anywhere}
+  section {margin-block:16px;padding:18px;background:white;border:1px solid #c8dad8;border-radius:12px}
+  h2 {font-size:1.16rem;margin:0 0 10px}
+  textarea {width:100%;resize:vertical;min-height:8rem;border:1px solid #769393;border-radius:8px;padding:12px;font:inherit}
+  button {min-height:44px;min-width:7rem;margin-top:8px;padding:8px 16px;background:#006b60;color:white;border:0;border-radius:8px;font:inherit;font-weight:700}
+  button:disabled {background:#526f73}
+  :focus-visible {outline:3px solid #1266c4;outline-offset:2px}
+}

@@ -5,9 +5,9 @@
 
 .rain-link{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;margin:8px 0;background:var(--pine);color:var(--white);border-radius:12px;text-decoration:none}
 
-/* Navy and sky: screen only; preserve the original print rules. */
+/* Field portal: screen only; preserve the original print rules. */
 @media screen {
-:root { color-scheme:dark; --ink:#f4f7fb; --paper:#111927; --white:#1b293b; --rule:#758ba5; --muted:#becde0; --tint:#293d56; --pine:#9ad8f7; }
-  .rain-link { color:#0d2434; }
-  a { color:#9ad8f7; }
+:root { color-scheme:light; --ink:#142f38; --paper:#eff4f3; --white:#ffffff; --rule:#adc4c5; --muted:#465f68; --tint:#e2f1ee; --pine:#006b60; }
+  .rain-link { color:#ffffff; }
+  a { color:#006b60; }
 }

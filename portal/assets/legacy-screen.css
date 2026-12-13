@@ -21,3 +21,19 @@
   }
   html body :is(.warning,.error,.missing,.read-error) {color:var(--navy-warning);}
 }
+
+@media screen {
+  html body:has(#portal-save) {padding-bottom:calc(10rem + env(safe-area-inset-bottom))}
+  html body:has(#portal-save) .footer {
+    display:flex; flex-wrap:wrap; gap:6px; box-sizing:border-box;
+    background:white; border-top:1px solid var(--screen-edge);
+    padding:10px max(10px,calc((100% - 720px)/2)) calc(10px + env(safe-area-inset-bottom));
+  }
+  html body:has(#portal-save) .footer button {min-height:44px; min-width:0; flex:1 1 9rem; margin:0; border-radius:8px}
+  html body .footer #portal-save:not(:disabled) {color:white; background:var(--navy-action)}
+  html body .footer #clear:not(:disabled) {background:white; color:var(--navy-danger); border-color:#bf7080}
+  html body :is(.card,section,.panel) {border-radius:12px; box-shadow:var(--screen-depth); border-color:var(--screen-edge)}
+  html body header h1 {color:var(--mast)}
+  html body .card .card-actions :is(.btn,button) {min-height:44px; border-radius:8px}
+  html body :is(.note-panel,.instr-scroll) {max-width:100%; overflow-x:auto}
+}

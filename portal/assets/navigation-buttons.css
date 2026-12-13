@@ -6,3 +6,9 @@ a.portal-nav-button{display:inline-flex;align-items:center;box-sizing:border-box
 a.portal-nav-button:hover,a.portal-nav-button:active{background:var(--nav-hover);border-color:var(--nav-ink)}
 a.portal-nav-button:focus-visible{outline:2px solid var(--nav-ink);outline-offset:2px}
 }
+
+@media screen {
+  :root {--nav-paper:white;--nav-ink:#095d56;--nav-edge:#96b9b6;--nav-hover:#e2f1ee}
+  a.portal-nav-button {border-radius:9px;font-weight:650;text-underline-offset:.18em}
+  a.portal-nav-button:focus-visible {outline:3px solid #1266c4}
+}
