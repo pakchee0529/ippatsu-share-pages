@@ -20,3 +20,10 @@ nav{padding:12px 0}nav a{min-height:44px;padding:0 16px;border-radius:24px;backg
 .entry[data-color=orange] svg{background:var(--sand)}
 .entry[data-color=sky] svg{background:#c7e8fc}
 .entry[data-color=pink] svg{background:#f7d8df}
+
+@media screen {
+  body .entry {border-radius:12px; border-color:#c5d9d6; background:white; color:#123943;
+    box-shadow:0 2px 5px #1139430a; min-height:50px}
+  body .entry:is(:hover,:focus-visible) {border-color:#006b60;background:#e0f1ec}
+  body .start {border-radius:10px;min-height:44px}
+}

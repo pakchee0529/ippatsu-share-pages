@@ -86,3 +86,13 @@ main {
 #messages .pole-jump{display:block;width:100%;padding:10px 8px;min-height:46px;border:1px solid #dbb26f;border-radius:10px;background:#fff2d5;color:#743f0b;text-align:center;font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-wrap:balance}
 #messages .pole-result:focus{outline:3px solid #d18835;outline-offset:2px;scroll-margin-block:14px}
 #messages .pole-result+.pole-result{border-top:1px solid #ccdcd6;margin-top:18px;padding-top:16px}
+
+@media screen {
+  body > header {background:white;border-color:#cbdcda;box-shadow:0 2px 8px #1239430a}
+  body #welcome h2 {color:#123943;font-size:clamp(1.6rem,4vw,2rem);letter-spacing:.015em}
+  body #welcome :is(a,button) {min-height:44px;border-radius:9px}
+  body #welcome img {background:#d6ede9;border-radius:50%;box-shadow:0 0 0 7px white}
+  body .bubble {line-height:1.66;overflow-wrap:anywhere}
+  body .suggestions button {border-radius:10px;min-height:44px}
+  body #compose textarea {font-size:1rem;line-height:1.55}
+}

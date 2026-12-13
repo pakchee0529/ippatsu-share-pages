@@ -3,7 +3,7 @@
 
 /* Navy and sky on old, still-public day and ledger routes. */
 @media screen {
-  :root {color-scheme:dark;--navy-canvas:#111927;--navy-sheet:#1b293b;--navy-wash:#293d56;--navy-ink:#f4f7fb;--navy-muted:#becde0;--navy-rule:#758ba5;--navy-action:#9ad8f7;--navy-on-action:#0d2434;--navy-warning:#ffd68a;}
+  :root {color-scheme:light;--navy-canvas:#eff4f3;--navy-sheet:#ffffff;--navy-wash:#e2f1ee;--navy-ink:#142f38;--navy-muted:#465f68;--navy-rule:#adc4c5;--navy-action:#006b60;--navy-on-action:#ffffff;--navy-warning:#8c4006;}
 
   html body {background:var(--navy-canvas);color:var(--navy-ink);
     --bg:var(--navy-canvas);--card:var(--navy-sheet);--text:var(--navy-ink);--muted:var(--navy-muted);
@@ -24,4 +24,14 @@
     background:var(--navy-action);color:var(--navy-on-action);border-color:var(--navy-action);
   }
   html body :is(.warning,.error,.missing,.read-error) {color:var(--navy-warning);}
+}
+
+@media screen {
+  body > header {background:#e2f1ee; border-bottom:3px solid #006b60}
+  body > header :is(h1,a) {color:#123943}
+  body main section {border-radius:12px; border-color:#cbdcda; box-shadow:0 2px 6px #00342c08}
+  body main :is(input,select,textarea) {background:white; color:#142f38; font-size:1rem; border-color:#779497; border-radius:7px}
+  html body main button:not(:disabled) {min-height:44px}
+  html body :is(button,input,select,textarea,summary,a):focus-visible {outline:3px solid #1266c4;outline-offset:2px}
+  html body #cloud-save:not(:disabled) {background:#006b60;color:white}
 }

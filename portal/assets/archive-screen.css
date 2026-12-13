@@ -38,3 +38,30 @@
   html body :is(nav a,main a.btn-detail-edit.btn-detail-edit--panel) {color:var(--navy-action);}
   html body :is(header,main) .leaflet-control-zoom :is(a,span) {color:var(--navy-on-action);}
 }
+
+@media screen {
+  html body > header {border:0; border-bottom:3px solid var(--navy-action); background:var(--navy-sheet)}
+  html body > header h1 {color:var(--mast); font-variant-numeric:tabular-nums;letter-spacing:.01em}
+  html body > header a {display:inline-flex; align-items:center; min-height:44px; text-underline-offset:4px}
+  html[data-archive-snapshots] body[data-initial-date] :is(#filters,.date-card),
+  html body main :is(.ledger-view,.case-card,.detail-card) {
+    border:1px solid var(--screen-edge);border-radius:12px;box-shadow:var(--screen-depth);
+  }
+  html[data-archive-snapshots] body[data-initial-date] #filters {
+    background:#e2efed; gap:10px; padding:14px; align-items:end;
+  }
+  html[data-archive-snapshots] body[data-initial-date] #filters :is(input,button),
+  html[data-archive-snapshots] body[data-initial-date] .date-card :is(a,button) {
+    box-sizing:border-box; border-radius:8px; min-height:44px;
+  }
+  html[data-archive-snapshots] body[data-initial-date] #filters :is(button[type=submit],#date-open) {
+    background:var(--navy-action);color:white;
+  }
+  html[data-archive-snapshots] body[data-initial-date] .date-card {padding:16px}
+  html[data-archive-snapshots] body[data-initial-date] .date-card :is(a,button) {background:white;color:var(--navy-action)}
+  html body main .ledger-view :is(th,td) {font-variant-numeric:tabular-nums; border-color:#b6cfca}
+  html body main .ledger-view th {background:#deefec}
+  html body main .instr-table td:not(.instr-cut-total>td) {background:white}
+  html body main .instr-table tr:nth-child(even) td:not(.instr-cut-total>td) {background:#f4f8f7}
+  html body :is(header,main) .leaflet-control-zoom :is(a,span) {color:#164b58}
+}

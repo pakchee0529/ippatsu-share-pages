@@ -1,20 +1,23 @@
-/* Hallmark · portal screens · Navy and sky */
-/* Critique: text, controls and status indicators stay distinct on dark surfaces. */
-/* To revert this palette rollout, change screen to not all here. */
+/* Shared screen colours. Keep the variable names used by published templates. */
 @media screen {
   :root:root {
-    color-scheme: dark;
-    --navy-canvas: #111927;
-    --navy-sheet: #1b293b;
-    --navy-wash: #293d56;
-    --navy-ink: #f4f7fb;
-    --navy-muted: #becde0;
-    --navy-rule: #758ba5;
-    --navy-action: #9ad8f7;
-    --navy-hover: #c3ecff;
-    --navy-on-action: #0d2434;
-    --navy-warning: #ffd68a;
-    --navy-danger: #ffb4c7;
+    color-scheme: light;
+    --navy-canvas: #eff4f3;
+    --navy-sheet: #ffffff;
+    --navy-wash: #e2f1ee;
+    --navy-ink: #142f38;
+    --navy-muted: #465f68;
+    --navy-rule: #adc4c5;
+    --navy-action: #006b60;
+    --navy-hover: #00504a;
+    --navy-on-action: #ffffff;
+    --navy-warning: #8c4006;
+    --navy-danger: #b22d40;
+    --mast: #123943;
+    --mast-end: #12645f;
+    --screen-edge: #cbdcda;
+    --screen-depth: 0 2px 3px #0c394506, 0 6px 18px #0c394508;
+    --screen-heading: "Yu Gothic UI", "Hiragino Sans", Meiryo, system-ui, sans-serif;
 
     --bg-b: var(--navy-canvas);
     --card-b: var(--navy-sheet);
@@ -218,7 +221,7 @@
   body:has(#save-state) main .muted { color: var(--navy-muted); }
   body:has(#save-state) main a,
   html[data-archive-snapshots] body > header a { color: var(--navy-action); }
-  body .leaflet-control-attribution a { color: var(--navy-on-action); }
+  body .leaflet-control-attribution a { color: var(--navy-action); }
 
   body .weekday-header span:first-child { color: var(--navy-danger); }
   body .weekday-header span:last-child { color: var(--navy-action); }
@@ -231,4 +234,90 @@
     background-color: var(--navy-action);
     color: var(--navy-on-action);
   }
+}
+
+@media screen {
+  body { accent-color:var(--navy-action); }
+  :is(.portal-header-row,.portal-page-header-row) :is(.portal-menu-btn,.assistant-entry) {
+    min-height:44px; border:1px solid var(--navy-rule);
+    background:white; color:var(--navy-ink); border-radius:10px;
+  }
+  body .portal-menu-panel {
+    max-height:min(70dvh,36rem); overflow-y:auto; overscroll-behavior:contain;
+    border-radius:12px; box-shadow:0 12px 30px #0c354429;
+  }
+  body .portal-menu-panel .portal-menu-item {
+    min-height:44px; box-sizing:border-box; border-color:var(--screen-edge);
+  }
+  body .portal-menu-panel .portal-menu-item.is-current {
+    background:var(--navy-wash); color:var(--navy-action); box-shadow:inset 4px 0 var(--navy-action);
+  }
+  html body :is(input:not([type=checkbox],[type=radio],[type=file],[type=range]),select,textarea) {
+    color:var(--navy-ink); background:white; border-color:#789699; font-size:max(1rem,16px);
+  }
+  html body :is(input,select,textarea):not(:disabled):focus {
+    border-color:var(--navy-action); box-shadow:0 0 0 4px #006b601f;
+  }
+  html body :is(input,textarea)::placeholder {color:#536d76;opacity:1}
+  html body :is(button,a,summary,input,select,textarea):focus-visible {
+    outline:3px solid #1266c4; outline-offset:2px; box-shadow:0 0 0 2px white;
+  }
+  html body .leaflet-control-zoom :is(a,span), html body .leaflet-control-attribution a {color:#164b58}
+  html body :is(.portal-title,.page-title,.card-title,.case-title,.detail-title) {font-family:var(--screen-heading)}
+  body :is(.card-title,.case-title,.item-mgmt,.case-management-no,.case-total,.date-card,.instr-table,.ledger-view) {
+    font-variant-numeric:tabular-nums;
+  }
+  body :is(.portal-menu-item,.portal-nav-button,.portal-menu-btn,.card-actions .btn,.status-tile,.case-row,.card-list .btn):not([aria-disabled=true],:disabled) {
+    touch-action:manipulation;
+  }
+  body :is(.portal-menu-btn,.case-row,.status-tile,.date-card,.card-list .btn,.card-actions .btn):not(:disabled,[aria-disabled=true]):active {
+    filter:brightness(.91);
+  }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  body :is(.portal-menu-btn,.case-row,.status-tile,.card-list .btn,.card-actions .btn) {
+    transition:border-color .14s ease-out, box-shadow .14s ease-out;
+  }
+}
+
+/* The same field template is included in new daily, instruction and work views.
+   Keep offline ledger assets versioned independently of these screen tokens. */
+@media screen {
+  html body[data-share-page-date] {
+    --fp-base:var(--navy-canvas); --fp-sheet:var(--navy-sheet); --fp-wash:var(--navy-wash);
+    --fp-line:#b6ceca; --fp-ink:var(--navy-ink); --fp-quiet:var(--navy-muted);
+    --fp-accent:var(--navy-action); --fp-on:white; --fp-signal:#005c52; --fp-radius:13px;
+  }
+  html body[data-share-page-date] > header {
+    background:linear-gradient(110deg,var(--mast),var(--mast-end)); box-shadow:none;
+  }
+  html body[data-share-page-date] > header::after {background:#9be4ce; opacity:.9}
+  html body[data-share-page-date] > header .page-title {color:white; line-height:1.3}
+  html body[data-share-page-date] main > .card {border-color:var(--screen-edge);box-shadow:var(--screen-depth)}
+  html body[data-share-page-date] main > .card .item-mgmt {color:#3d6166;font-size:13px}
+  html body[data-share-page-date] main > .card:has([data-note-toggle][aria-expanded=true]) {
+    box-shadow:inset 3px 0 var(--fp-signal); border-color:#438778;
+  }
+  html body[data-share-page-date] main > .card .card-actions .btn-note[aria-expanded=true]:not(:disabled,[aria-disabled=true]) {
+    color:white; background:var(--mast); border-color:var(--mast);
+  }
+  html body[data-share-page-date] main > .card .instr-scroll .instr-table th {background:#e1f0ec;color:var(--navy-ink)}
+  html body[data-share-page-date] .note-panel .instr-table td {background:white; color:var(--navy-ink)}
+  html body[data-share-page-date] .note-panel .instr-table .instr-cut-total > td {background:var(--navy-wash)}
+  html body[data-share-view] > header,html body[data-ledger-input] > header {
+    border-block-end:3px solid var(--navy-action); background:#e0eeeb; color:var(--mast);
+  }
+  html body:is([data-share-view],[data-ledger-input]) > header a {color:#00584f}
+  html body[data-share-view] main .ledger-view {
+    border:1px solid var(--screen-edge); border-radius:12px; box-shadow:var(--screen-depth);
+  }
+  html body[data-share-view] main .ledger-view tr:nth-child(even) td:not(.total,[style],[class]) {
+    background:#f4f8f7;
+  }
+  html body[data-ledger-input] main :is(section,details) {
+    border-color:var(--screen-edge); border-radius:10px; box-shadow:var(--screen-depth);
+  }
+  html body[data-ledger-input] main :is(summary,.group-title,h2) {color:var(--mast)}
+  html body[data-ledger-input] :is(input,select,textarea) {border-radius:7px}
+  html body[data-ledger-input] #save-return:not(:disabled) {color:white;background:var(--navy-action)}
 }

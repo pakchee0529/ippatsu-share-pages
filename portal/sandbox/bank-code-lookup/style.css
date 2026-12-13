@@ -37,3 +37,12 @@ footer { margin-top: 22px; color: #40556e; font-size: .8rem; }
   .steps { grid-template-columns: 1fr; }
   .mobile { display: initial; }
 }
+
+@media screen {
+  :root {background:#eff4f3;color:#142f38}
+  body main :is(h1,h2),body .back {color:#123943}
+  .steps section {border-color:#c4d9d6;box-shadow:0 2px 8px #12394309}
+  .steps input {min-height:46px; font-size:1rem; border-color:#779497; accent-color:#006b60}
+  .options button {min-height:44px}
+  body :is(button,input,a):focus-visible {outline:3px solid #1266c4;outline-offset:2px}
+}

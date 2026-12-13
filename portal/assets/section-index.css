@@ -127,3 +127,69 @@ body :is(button, a):active { filter: brightness(.94); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+@media screen {
+  html body:has(.portal-page-header) {
+    --index-measure:68rem;
+    --sector:#086b61;
+  }
+  body .portal-page-header {border-bottom:1px solid var(--screen-edge);padding-block:12px}
+  .portal-page-header .portal-page-header-row .page-title {
+    border:0; border-left:5px solid var(--navy-action); padding:0 0 0 .45em;
+    letter-spacing:.01em; font-weight:800; color:var(--mast);
+  }
+  body main :is(.lead,.action-note,.muted-tiny) {color:var(--index-muted); line-height:1.62}
+  body main :is(.case-toolbar,.survey-search-panel) {
+    border:1px solid var(--screen-edge); border-radius:13px; box-shadow:var(--screen-depth);
+    padding:10px; gap:9px; align-items:center;
+  }
+  body main :is(.case-search,.survey-search-input) {border-radius:8px; padding-inline:12px}
+  body main .case-total {border-radius:9px; background:var(--mast); color:white; font-variant-numeric:tabular-nums}
+  body main .status-grid {gap:8px}
+  body main :is(.status-tile,.case-row,.case-status-pill) {--sector:#146b67;--tint:#e2f1ee}
+  body main :is(.status-survey_wait,[data-status="survey_wait"]) {--sector:#165b99;--tint:#e5f0fd}
+  body main :is(.status-negotiation_wait,[data-status="negotiation_wait"]) {--sector:#69429b;--tint:#f2ebfc}
+  body main :is(.status-entrustment_wait,[data-status="entrustment_wait"]) {--sector:#874002;--tint:#fff0d9}
+  body main :is(.status-return_wait,[data-status="return_wait"]) {--sector:#9e344e;--tint:#ffebee}
+  body main .status-grid .status-tile {
+    background:white; color:var(--index-ink); border:1px solid var(--screen-edge);
+    border-left:4px solid var(--sector); border-radius:9px;
+    padding:8px 12px; min-height:48px; line-height:1.4;
+  }
+  body main .status-grid .status-tile:is(:hover,:focus-visible,[aria-current=true]) {background:var(--tint);border-color:var(--sector)}
+  body main .status-grid .status-tile strong {color:var(--sector); font-variant-numeric:tabular-nums}
+  body main .status-section > h2 {border-bottom:0; color:var(--mast); margin-bottom:4px}
+  body main :is(.card,.case-card,.detail-card,.detail-panel,.case-row) {
+    border:1px solid var(--screen-edge); border-radius:12px; box-shadow:var(--screen-depth);
+    background:var(--navy-sheet); color:var(--index-ink);
+  }
+  body main :is(.detail-panel,.detail-card) {padding:clamp(13px,2vw,22px)}
+  body main .case-list {gap:8px}
+  body main .case-list .case-row {
+    position:relative; align-items:center; padding:14px 38px 14px 16px;
+    color:var(--index-ink); text-decoration:none;
+  }
+  body main .case-list .case-row::after {
+    content:""; position:absolute; right:18px; top:calc(50% - 4px); width:8px; height:8px;
+    border:solid var(--navy-action); border-width:2px 2px 0 0; transform:rotate(45deg);
+  }
+  body main .case-list .case-row-main {min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:7px 12px}
+  body main .case-list .case-row-main :is(h3,.case-management-no) {margin:0; overflow-wrap:anywhere}
+  body main .case-list .case-row-main h3 {font-size:clamp(1.05rem,2.1vw,1.21rem); color:var(--mast)}
+  body main .case-list .case-row:is(:hover,:focus-visible) {border-color:#629892;background:#f7fcfb}
+  body main .case-row .case-row-main .case-status-pill {background:var(--tint); color:var(--sector); border-radius:5px}
+  html:root body main .case-row :is(.case-row-meta,.case-row-meta span) {
+    color:var(--index-muted); background:transparent; padding:0; font-size:.82rem;
+  }
+  body main .case-row .case-management-no {border-radius:5px; background:#eef3f4; color:#324f5a}
+  body .status-navigation a,body .jurisdiction-navigation a {border-radius:9px}
+  html:root body main .status-navigation a:not(.is-current) {background:white; color:#175852; border-color:#a9c6c1}
+  body main .card-actions :is(a,button) {border-radius:8px; font-weight:700}
+  body main .detail-panel :is(select,textarea) {width:100%;max-width:100%;box-sizing:border-box;border-radius:8px}
+}
+@media screen and (max-width:620px) {
+  body main .case-list .case-row-main h3 {flex:1 0 min(100%,8rem)}
+  body main .case-list .case-row-main .case-management-no {flex-basis:auto}
+  body main .case-list .case-row {gap:5px; padding:12px 33px 12px 12px}
+  body main .case-list .case-row .case-row-meta {text-align:left}
+}
