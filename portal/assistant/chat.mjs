@@ -88,18 +88,57 @@ function bubble(text,mine=false,citations=[],sticker=null,links=[],poleCards=[])
   }
   if(!mine && poleCards.length){
     box.replaceChildren();
-    for(const card of poleCards)box.append(poleCard(card));
+    const results=poleCards.map(poleCard);
+    const attention=results.filter(item=>item.querySelector('.pole-alert,.pole-status'));
+    if(results.length>1 && attention.length){
+      const jump=document.createElement('button');
+      jump.type='button';
+      jump.className='pole-jump';
+      let index=0;
+      const update=()=>{jump.textContent=results.length+'件中 '+attention.length+'件に注意　'+(index===0?'注意を見る':'次の注意へ')+' ↓'};
+      update();
+      jump.onclick=()=>{
+        const item=attention[index];
+        item.tabIndex=-1;
+        item.focus({preventScroll:true});
+        item.scrollIntoView({block:'start',behavior:'instant'});
+        index=(index+1)%attention.length;
+        update();
+      };
+      if(attention.length>1)attention.forEach((item,i)=>{
+        const next=document.createElement('button');
+        next.type='button';
+        next.className='pole-jump';
+        next.textContent=(i+1)+' / '+attention.length+'　'+(i+1===attention.length?'最初の注意へ ↑':'次の注意へ ↓');
+        next.onclick=()=>{index=(i+1)%attention.length;jump.click()};
+        item.append(next);
+      });
+      box.append(jump);
+    }
+    box.append(...results);
   }
-  const messages=$("#messages");messages.append(row);messages.scrollTop=messages.scrollHeight;return box;}
+  const messages=$("#messages");messages.append(row);messages.scrollTop=messages.scrollHeight;
+  if(box.querySelector('.pole-jump,.pole-alert,.pole-status')){
+    const delta=box.getBoundingClientRect().top-messages.getBoundingClientRect().top;
+    if(delta<0)messages.scrollTop+=delta-10;
+  }
+  return box;}
 function poleCard(card){
   const section=document.createElement("section");section.className="pole-result";
   const linksOnly=$("#pole-links-only").checked;
-  const title=document.createElement("strong");title.textContent=card.title;section.append(title);
-  const notes=[...(card.rows||[]).map(r=>r.label+"　"+r.value),...(card.notes||[]),...(card.warnings||[])];
-  if(card.status==="unresolved")notes.unshift("電柱を特定できませんでした。");
-  if(card.status==="partial")notes.unshift("片側のみ特定できました。");
-  if(!linksOnly || !card.primary_url || card.status==="partial" || card.status==="corrected")
-    for(const note of notes){const p=document.createElement("p");p.textContent=note;section.append(p);}
+  const labels=new Map([["unresolved","未特定・候補を確認"],["partial","片側のみ特定"],["corrected","補正あり"]]);
+  const status=labels.get(card.status);
+  if(status){
+    const badge=document.createElement("span");badge.className="pole-status";badge.textContent=status;section.append(badge);
+  }
+  const title=document.createElement("strong");title.textContent=card.title||"検索結果";section.append(title);
+  const lines=value=>(Array.isArray(value)?value:[value]).map(x=>String(x??"").trim()).filter(Boolean);
+  const warnings=new Set(lines(card.warnings));
+  for(const warning of warnings){
+    const p=document.createElement("p");p.className="pole-alert";p.textContent="注意　"+warning;section.append(p);
+  }
+  const actions=document.createElement("div");actions.className="pole-actions";
+  let primaryLink;
   const bot="https://line-map-bot-ouvo.onrender.com";
   for(const [value,label] of [[card.primary_url,card.primary_label],[card.secondary_url,card.secondary_label]]){
     if(!value||!URL.canParse(value))continue;
@@ -107,16 +146,35 @@ function poleCard(card){
     if(!(url.origin===bot && ["/map","/multi-map"].includes(url.pathname)) &&
        !(url.origin==="https://www.google.com" && url.pathname==="/maps"))continue;
     const a=document.createElement("a");a.className="result-link";a.href=url.href;a.textContent=label||"地図を開く";
-    a.target="_blank";a.rel="noopener noreferrer";section.append(a);
+    a.target="_blank";a.rel="noopener noreferrer";actions.append(a);
+    if(value===card.primary_url)primaryLink=a;
   }
+  if(!linksOnly || !primaryLink || status){
+    const notes=[...(card.rows||[]).map(r=>r.label+"　"+r.value),...lines(card.notes)];
+    for(const note of new Set(notes)){
+      if(!note || warnings.has(String(note).trim()))continue;
+      const p=document.createElement("p");p.textContent=note;section.append(p);
+    }
+  }
+  if(Array.isArray(card.candidates) && card.candidates.length){
+    const choices=document.createElement("div");choices.className="pole-choices";
+    const caption=document.createElement("p");caption.textContent="候補を再検索";choices.append(caption);
+    for(const name of new Set(card.candidates)){
+      if(typeof name!=="string" || !name.trim())continue;
+      const b=document.createElement("button");b.type="button";b.textContent=name;b.onclick=()=>send(name,"poleSearch");choices.append(b);
+    }
+    if(choices.childElementCount>1)section.append(choices);
+  }
+  if(actions.childElementCount)section.append(actions);
   if(!linksOnly && card.preview_url && URL.canParse(card.preview_url)){
     const url=new URL(card.preview_url);
     if(url.origin===bot && url.pathname==="/api/map-preview"){
-      const img=document.createElement("img");img.loading="lazy";img.alt="地図プレビュー";img.src=url.href;section.append(img);
+      const img=document.createElement("img");img.loading="lazy";img.alt="地図プレビュー";img.src=url.href;
+      if(primaryLink){
+        const preview=primaryLink.cloneNode(false);preview.className="pole-preview";
+        preview.setAttribute("aria-label",primaryLink.textContent);preview.append(img);section.append(preview);
+      }else section.append(img);
     }
-  }
-  for(const name of card.candidates||[]){
-    const b=document.createElement("button");b.type="button";b.textContent=name;b.onclick=()=>send(name,"poleSearch");section.append(b);
   }
   return section;
 }
@@ -322,7 +380,11 @@ function resetInputMode(){
 }
 $("#sandbox-mode").onclick=()=>setInputMode(false,true);
 $("#chat-mode").onclick=()=>setInputMode(false);
-$("#pole-mode").onclick=()=>setInputMode(true);
+$("#pole-mode").onclick=()=>{
+  setInputMode(true);
+  // Focus only on a deliberate tap. Restoring the view must not pop up a keyboard.
+  $("#message").focus({preventScroll:true});
+};
 $("#pole-links-only").checked=localStorage.getItem("ippatsu.pole.linksOnly")==="true";
 $("#pole-links-only").onchange=e=>localStorage.setItem("ippatsu.pole.linksOnly",String(e.target.checked));
 $("#pole-geo").onclick=()=>{
@@ -344,7 +406,8 @@ $("#pole-geo").onclick=()=>{
 };
 document.querySelectorAll("[data-chat]").forEach(b=>b.onclick=()=>send(b.textContent));
 const params=new URLSearchParams(location.search);
-const restoredMode=(params.get("create")==="survey"||params.get("mode")==="sandbox")?"sandbox":token && sessionStorage.getItem("ippatsu.chat.inputMode");
+const restoredMode=(params.get("create")==="survey"||params.get("mode")==="sandbox")?"sandbox":
+  params.get("mode")==="search"?"search":token && sessionStorage.getItem("ippatsu.chat.inputMode");
 setInputMode(restoredMode==="search",restoredMode==="sandbox");
 start();
 

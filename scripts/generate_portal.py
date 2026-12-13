@@ -8785,6 +8785,8 @@ body {{ max-width: 54rem; padding-block: 24px 48px; font-family: var(--top-font)
 .assistant-entry img {{ width:40px; height:40px; object-fit:contain; }}
 </style>
 <link rel="stylesheet" href="./assets/portal-palette.css">
+  <link rel="stylesheet" href="./assets/field-shortcuts.css?v=261213b">
+  <script defer src="./assets/field-shortcuts.js?v=261213b"></script>
 </head>
 <body>
   <header class="portal-header">
