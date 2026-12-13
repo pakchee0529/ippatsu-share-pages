@@ -1,0 +1,34 @@
+/* Keep the portal palette, calendar and the scheduled card order. */
+@media screen {
+  .today-schedule #field-today:not([hidden]) {
+    float:right; display:inline-flex; align-items:center; min-height:44px;
+    margin:-10px -5px 0 5px; padding:0 6px; color:var(--accent-b);
+    text-underline-offset:.24em; font-size:.9rem; font-weight:700;
+  }
+  .today-schedule #field-today:focus-visible {outline:2px solid currentColor}
+  .today-schedule #today-schedule-root {clear:both}
+  .card-list .card.is-field-today {box-shadow:inset 3px 0 0 var(--accent-b)}
+  .card.is-field-today .card-title::before {content:"本日";margin-inline-end:.5em;color:var(--accent-b);font-size:.82em}
+  .portal-menu-panel { max-height:min(72dvh,36rem);overflow-y:auto;overscroll-behavior:contain }
+}
+@media print {#field-today{display:none}}
+/* Field portal: screen only */
+@media screen {
+  body:has(> .portal-header) { --fp-base:#101b2b; --fp-sheet:#192a40; --fp-wash:#263c56; --fp-line:#3a5571; --fp-ink:#f5f9ff; --fp-quiet:#bbd2e8; --fp-accent:#93d9ff; --fp-on:#062440; --fp-signal:#8cdfc4; --fp-radius:11px;background:var(--fp-base);color:var(--fp-ink) }
+
+  body:has(> .portal-header) .portal-header {border-color:var(--fp-line)}
+  body:has(> .portal-header) .portal-header-row {align-items:center;gap:9px}
+  body:has(> .portal-header) .portal-header .portal-title {color:var(--fp-ink);letter-spacing:.015em;font-size:clamp(19px,5.1vw,28px)}
+  body:has(> .portal-header) .portal-header :is(.portal-menu-btn,.assistant-entry) {background:var(--fp-sheet);color:var(--fp-ink);border-color:var(--fp-line)}
+  body:has(> .portal-header) .portal-header .assistant-entry img {border-radius:8px}
+  body:has(> .portal-header) .today-schedule,body:has(> .portal-header) .card-list .card {border:1px solid var(--fp-line);background:var(--fp-sheet);color:var(--fp-ink);border-radius:var(--fp-radius)}
+  body:has(> .portal-header) .today-schedule :is(h2,p),body:has(> .portal-header) .card-list .card h2 {color:var(--fp-ink)}
+  body:has(> .portal-header) .today-schedule .today-schedule-item {background:var(--fp-wash);border-color:var(--fp-line);color:var(--fp-ink)}
+  body:has(> .portal-header) .today-schedule a,body:has(> .portal-header) .today-schedule #field-today:not([hidden]) {color:var(--fp-accent)}
+  body:has(> .portal-header) .card-list {border-block:0}
+  body:has(> .portal-header) .card-list .card {margin-bottom:10px}
+  body:has(> .portal-header) .card-list .card.is-field-today {box-shadow:inset 3px 0 0 var(--fp-accent)}
+  body:has(> .portal-header) .card-list .card.is-field-today .card-title::before {color:var(--fp-accent)}
+  body:has(> .portal-header) .card-list .card a.btn:not([aria-disabled=true]) {border-radius:7px;background:var(--fp-wash);color:var(--fp-accent);min-height:46px}
+  body:has(> .portal-header) .card-list .card.is-field-today a.btn:not([aria-disabled=true]) {background:var(--fp-accent);color:var(--fp-on)}
+}
