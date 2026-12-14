@@ -628,13 +628,19 @@ function mountCheckedSheet(container,design,loadRows) {
             if(!d.open)return;
             href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
             const print=el('a','印刷用PDFを開く'),save=el('a','PDFを保存'),frame=el('iframe');
-            print.className='primary';print.target='_blank';print.rel='noopener';
+            const snapshot=href;
+            const official=officialButton(design,bytes,snapshot,async()=>{
+              const [fresh,actual]=await Promise.all([loadRows(),guardValues(design,rows)]);
+              if(JSON.stringify(rows)!==JSON.stringify(fresh)||rows.some(r=>guards[r.number]!==actual[r.number]))
+                throw Error('台帳またはガードマン実績が変わりました。開き直して確認してください。');
+            },()=>d.open&&href===snapshot,message);
+            print.target='_blank';print.rel='noopener';
             print.href=save.href=frame.src=href;
             save.download='B'+design+'_施工後提出用.pdf';
             frame.title=save.download;
-            bar.append(save,print);preview.replaceChildren(bar,frame);
+            bar.append(save,print,official);preview.replaceChildren(bar,frame);
             overlay.textContent='原票で印刷へ';
-            message.textContent='元の B'+design+'.pdf に赤字を反映しました。印刷用PDFを開いて印刷してください。';
+            message.textContent='元の B'+design+'.pdf に赤字を反映しました。「印刷して正本保存」は設定済みのPC専用です。印刷受付後に共有HDDの付託を上書きします。';
           }else{
             const sheet=el('div'),next=el('button',paper?'原票で印刷へ':'原票を選んで印刷へ');
             next.type='button';next.className='primary';next.onclick=printWithOriginal;
@@ -658,4 +664,30 @@ function mountCheckedSheet(container,design,loadRows) {
     }catch(error){message.textContent=error.message;}
   };
   return open;
+}
+
+function officialButton(design,bytes,current,validate,isCurrent,status) {
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='primary';
+  button.textContent='印刷して正本保存';
+  button.onclick=async()=>{
+    if(button.disabled)return;
+    button.disabled=true;
+    try{
+      status.textContent='台帳と印刷内容を再確認しています。';
+      await validate();
+      const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
+      const digest=hex(await crypto.subtle.digest('SHA-256',bytes));
+      if(!isCurrent() || !button.isConnected)return;
+      const a=document.createElement('a');
+      a.href=current;
+      a.download='B'+design+'_正本印刷_'+digest+'_'+hex(crypto.getRandomValues(new Uint8Array(8)))+'.pdf';
+      document.body.append(a);
+      try{a.click();}finally{a.remove();}
+      status.textContent='設定済みのPCの「ダウンロード」に保存し、別画面でプリンターを選んでください。印刷受付後に正本を上書きします。画面が出ない場合は「付託の正本保存状況」から選べます。';
+    }catch(e){if(isCurrent())status.textContent=e.message;}
+    finally{button.disabled=false;}
+  };
+  return button;
 }
