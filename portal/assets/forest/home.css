@@ -1,0 +1,75 @@
+/* The two columns collapse in source order. Never change destination URLs. */
+@media screen {
+html body:has(> .forest-home){display:block;max-width:1260px;padding:0 3vw 30px;min-height:100svh}
+body:has(.forest-home) .portal-header{margin:0 0 28px;padding:20px 0}
+body:has(.forest-home) .portal-title{font-size:33px;letter-spacing:-.04em;transform:rotate(-1.6deg);transform-origin:left}
+body:has(.forest-home) .portal-title:before{width:1.45em;height:1.15em;background:url("mountain.svg") center/contain no-repeat;margin-right:.36em;vertical-align:-.18em}
+body:has(.forest-home) .assistant-entry{border-radius:50%;background:#fffada;border:2px solid var(--pine);box-shadow:0 2px var(--pine);overflow:hidden;width:46px;height:46px}
+body:has(.forest-home) .assistant-entry img{width:49px;height:49px;background:transparent}
+body:has(.forest-home) .portal-menu-btn{background:var(--cream);border:2px solid var(--pine);color:var(--pine);border-radius:26px;box-shadow:0 3px var(--pine);padding:8px 14px;min-height:44px}
+body .forest-home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:30px;align-items:start}
+.forest-days{min-width:0}
+.forest-days>h2{font-size:30px;line-height:60px;margin:0 0 15px;position:relative;z-index:1;pointer-events:none}
+.forest-days>h2:after{content:"";position:absolute;bottom:-20px;right:5%;height:108px;width:112px;background:url("fox.webp") bottom/contain no-repeat}
+body .forest-home .today-schedule{margin:0;padding:24px;background:#005547;color:#fffbe4;border:2px solid var(--pine);border-radius:23px;box-shadow:0 4px var(--pine);outline:1px dashed #caf2b3ad;outline-offset:-7px}
+.forest-home .today-schedule #field-today:not([hidden]){background:var(--gold);color:var(--pine);padding:6px 11px;margin:-6px 0 3px 4px;border-radius:32px;text-decoration:none;font-size:14px;box-shadow:0 3px var(--pine)}
+.forest-home #field-today:after{content:'↗';font:21px Arial;margin-left:5px}
+.forest-home .today-schedule .today-schedule-heading{color:white;font:400 20px/1.4 var(--display);margin:0}
+.forest-home .today-schedule .today-schedule-note{background:none;color:#effcd4;margin:5px 0 14px}
+.forest-home .today-schedule-list{gap:0}
+.forest-home .today-schedule .today-schedule-list .today-schedule-item{display:flex;align-items:baseline;gap:9px;color:var(--cream);border-radius:0;background:transparent;padding:15px 0;border:0;border-top:1px solid #96bfa7;box-shadow:none}
+.forest-home .today-schedule-list .today-schedule-item .today-schedule-title{color:white;font-size:16px}
+.forest-home .today-schedule-list .today-schedule-item .today-schedule-person{color:#e6f8d5;opacity:1}
+.forest-home .today-schedule-list .today-schedule-item .today-schedule-badge{border-radius:16px}
+.forest-home .today-schedule .today-schedule-more a{color:#ffeb91}
+.forest-home .today-schedule .today-schedule-more{margin:14px 0 0}
+.forest-home .forest-days .card-list{display:block;background:var(--cream);border-radius:22px;border:2px solid var(--pine);box-shadow:0 4px var(--pine)}
+.forest-home .forest-days .card-list:empty{display:none}
+.forest-home .forest-days .card-list .card.forest-day{display:block;position:relative;border:0;background:transparent;border-radius:0;box-shadow:none;margin:0;padding:0}
+.forest-home .forest-days .card-list .forest-day+.forest-day{border-top:1px dashed #99b59a}
+.forest-home .forest-day .card-title,.forest-day .forest-action{position:absolute;width:1px;height:1px;clip-path:inset(100%);overflow:hidden;margin:0;padding:0;white-space:nowrap}
+.forest-home .forest-days .card-list .forest-day a.btn:not([aria-disabled=true]){display:block;width:100%;margin:0;border:0;padding:0;background:transparent;color:var(--pine);border-radius:0;box-shadow:none;text-align:left}
+.forest-home .forest-day .forest-row{display:grid;align-items:center;grid-template-columns:148px minmax(0,1fr) 57px 30px;min-height:76px;gap:12px;padding:13px 21px;line-height:1.5}
+.forest-day:first-child .forest-row{border-radius:19px 19px 0 0}
+.forest-day:last-child .forest-row{border-bottom-left-radius:19px;border-bottom-right-radius:19px}
+.forest-home .forest-day a:is(:hover,:focus-visible) .forest-row{background:#fff2b6;outline:2px solid var(--pine);outline-offset:-3px}
+.forest-home .is-field-today .forest-row{background:#ffe579}
+.forest-date{display:flex;align-items:baseline;position:relative;font-size:17px;flex-wrap:wrap}
+.forest-num{font:400 27px var(--display);transform:rotate(-4deg)}
+.forest-week{font-size:15px;margin-left:6px}.forest-year{flex-basis:100%;font-size:12px}
+.is-field-today .forest-week:after{content:"今日";display:inline-block;background:#bc3c11;color:white;border-radius:18px;margin-left:8px;padding:1px 7px;font-size:12px}
+.forest-home .forest-area{font-size:18px;font-weight:700}.forest-place{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+.forest-count{text-align:right;white-space:nowrap}.forest-arrow{background:var(--gold);color:var(--pine);border:1.5px solid var(--pine);box-shadow:0 2px var(--pine);display:grid;place-items:center;width:25px;height:25px;border-radius:50%;font:700 17px/1 "Segoe UI Symbol",sans-serif;justify-self:end}
+.is-field-today .forest-arrow{background:#bc3c11;color:white}
+}
+@media screen and (max-width:1000px){
+html body:has(> .forest-home){padding-inline:4vw}
+body:has(.forest-home) .portal-header{padding:12px 0;margin-bottom:12px}
+.portal-header .portal-header-row{gap:6px}
+body:has(.forest-home) .portal-title{font-size:clamp(17px,4.7vw,24px)}
+body:has(.forest-home) .portal-menu-btn{padding:6px 10px;font-size:14px}
+body .forest-home{grid-template-columns:100%;gap:14px}
+.forest-days>h2{font-size:21px;line-height:32px;margin-bottom:8px}
+.forest-days>h2:after{left:44%;height:62px;width:66px;bottom:-12px}
+body .forest-home .today-schedule{padding:14px 15px 10px}
+.forest-home .today-schedule .today-schedule-heading{font-size:17px}
+.forest-home .today-schedule .today-schedule-list .today-schedule-item{padding:7px 0}
+.forest-home .today-schedule-list .today-schedule-item .today-schedule-title{display:inline;font-size:14px}
+.forest-home .today-schedule-list .today-schedule-item .today-schedule-person{display:inline;font-size:12px;margin-left:6px}
+.forest-home .today-schedule .today-schedule-note{margin:4px 0 10px;font-size:12px;line-height:1.35}
+.forest-home .today-schedule .today-schedule-more{margin:0}
+.forest-home .today-schedule .today-schedule-more a{font-size:13px}
+.forest-home .forest-day .forest-row{grid-template-columns:78px minmax(0,1fr) 36px 22px;gap:5px;padding:9px;min-height:57px}
+.forest-home .forest-day.is-field-today .forest-row{min-height:72px}
+.forest-home .forest-area{font-size:15px}.forest-count,.forest-date{font-size:14px}.forest-num{font-size:18px}.forest-week{font-size:13px;margin-left:3px}
+.forest-arrow{height:22px;width:22px;font-size:15px}
+.is-field-today .forest-week:after{position:absolute;left:0;top:100%;margin-left:0}
+.is-field-today .forest-date{margin-bottom:19px}
+}
+@media screen and (max-width:385px){
+ body:has(.forest-home) .portal-title:before{display:none}
+ .forest-home .today-schedule #field-today:not([hidden]){font-size:13px;padding:5px 7px}
+ .forest-home .forest-days>h2:after{height:51px;width:55px}
+ .forest-home .today-schedule .today-schedule-heading{font-size:16px}
+ .forest-home .forest-area{font-size:14px}
+}

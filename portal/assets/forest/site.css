@@ -1,0 +1,117 @@
+/* Shared by both generation paths. No print, exported document or data changes. */
+@font-face{font-family:ForestTitle;src:url("display.woff2") format("woff2");font-display:swap}
+@media screen {
+:root:root:root {
+  --pine:#074939;--cream:#fffbdf;--gold:#ffdb42;--verm:#bc3912;
+  --display:ForestTitle,"Yu Gothic UI",Meiryo,sans-serif;
+  --navy-canvas:#fff5cb;--navy-sheet:var(--cream);--navy-wash:#e8f0cb;
+  --navy-ink:var(--pine);--navy-muted:#41593d;--navy-action:#005847;--navy-on-action:white;
+  --navy-rule:#98ad8a;--navy-hover:#003b30;--mast:#004b39;--mast-end:#005946;
+  --screen-edge:#547555;--screen-depth:0 3px #123f31;--navy-warning:#883310;
+  --ledger-screen-heading:var(--gold);--ledger-screen-on-heading:var(--pine);
+  --ledger-screen-row:var(--cream);--ledger-screen-band:#e5edbd;
+}
+html:has(:is(.forest-home,[data-share-page-date],[data-share-view],[data-ledger-input],.portal-page-header,.month-nav,#welcome,.castle,[data-catalog-version],main.wrap,.wrap>.crumb)){
+  color-scheme:light;background:#ffcc31;
+}
+html:has(:is(.forest-home,[data-share-page-date],[data-share-view],[data-ledger-input],.portal-page-header,.month-nav,#welcome,.castle,[data-catalog-version],main.wrap,.wrap>.crumb))::before{
+  position:fixed;inset:0;content:"";pointer-events:none;z-index:-1;
+  background:url("forest.webp") center bottom/max(100%,1220px) auto no-repeat;
+  mask-image:linear-gradient(to top,black 0 calc(max(50vw,610px) - 108px),transparent max(50vw,610px));
+}
+html:root body:is([data-share-page-date],[data-share-view],[data-ledger-input],[data-catalog-version],:has(.forest-home,.portal-page-header,.month-nav,#welcome,.castle,main.wrap,.wrap>.crumb)){
+  background:transparent!important;color:var(--pine)
+}
+html:root body :is(.forest-days>h2,.portal-header .portal-title,.portal-page-header h1,main.wrap>h1,#welcome h2,.castle+h1),
+html:root body:is([data-share-page-date],[data-share-view],[data-ledger-input],:has(.month-nav))>header h1{
+  font-family:var(--display);font-weight:400;letter-spacing:-.035em;
+  color:var(--verm);-webkit-text-stroke:.21em #fffbdf;paint-order:stroke fill;filter:drop-shadow(0 3px #123f31);
+}
+html:root body .portal-menu-panel{background:var(--cream);color:var(--pine);border:2px solid var(--pine);box-shadow:0 4px var(--pine);border-radius:16px}
+html:root body .portal-menu-item{color:var(--pine)}
+html:root body .portal-menu-item:is(:hover,:focus-visible){background:var(--gold);color:var(--pine)}
+html body :is(.assistant-entry,#welcome,header) img[src$="ippatsu.webp"]{content:url("guide.webp");object-fit:contain}
+html:root body:is([data-share-page-date],[data-share-view],[data-ledger-input],:has(.month-nav))>header,
+html:root body .portal-page-header{
+  position:relative;background:var(--cream)!important;color:var(--pine)!important;border:2px solid var(--pine)!important;
+  border-radius:18px;box-shadow:var(--screen-depth);padding:15px 18px;
+}
+html:root body:is([data-share-page-date],[data-share-view],[data-ledger-input],:has(.month-nav))>header :is(p,small,a:not(.button)){color:var(--pine)}
+html:root body:is([data-share-page-date],[data-share-view],[data-ledger-input],:has(.month-nav))>header h1,
+html:root body .portal-page-header h1{font-size:clamp(20px,2.2vw,29px);line-height:1.52;margin:0}
+html:root body:is([data-share-page-date],[data-share-view],[data-ledger-input],:has(.month-nav))>header h1::after,
+html:root body .portal-page-header h1::after{
+  content:"";display:inline-block;width:2.6em;height:2.6em;vertical-align:middle;margin:-.55em 0 -.3em .55em;
+  background:url("stamps.webp") 0 0/300% 200% no-repeat;pointer-events:none
+}
+html:root body:is([data-share-view=instructions],[data-ledger-input])>header h1::after{background-position:50% 0}
+html:root body:is([data-share-view=daily],:has(.month-nav))>header h1::after{background-position:0 100%}
+html:root body .portal-page-header h1::after{background-position:100% 100%}
+html:root body[data-share-page-date] .share-quick-nav a,html:root body[data-share-view] >header :is(a,a:visited),html:root body[data-ledger-input] #share-link{
+  background:var(--cream);color:var(--pine);border:2px solid var(--pine);border-radius:30px;
+  box-shadow:0 2px var(--pine);padding:7px 12px;display:inline-flex;align-items:center;min-height:42px;justify-content:center;box-sizing:border-box
+}
+html:root body[data-share-page-date] main article.card,html:root body[data-share-view] main .ledger-view,
+html:root body[data-ledger-input] main>section:not(.save-controls),html:root body[data-share-view] main>section,
+html:root body:has(.portal-page-header) :is(.card,.case-card,.date-card),html:root body[data-catalog-version] .date-card{
+  background:var(--cream);color:var(--pine);border:2px solid var(--pine);border-radius:18px;box-shadow:var(--screen-depth)
+}
+html:root body[data-share-page-date] main .card .card-title,html:root body[data-share-view] .ledger-view h2,html:root body[data-ledger-input] main h2{
+  color:var(--pine);background:transparent;font-weight:800
+}
+html:root body[data-share-page-date] main .card .card-head{color:var(--pine);background:#fdf7cf}
+html:root body[data-share-page-date] main .card .item-mgmt{color:#455f41}
+html:root body[data-share-page-date] main :is(.card-actions,.photo-ledger-input-footer) .btn:not([disabled],[aria-disabled=true]),
+html:root body[data-share-view] .ledger-view .nav a.button{
+  background:var(--cream);color:var(--pine);border:2px solid var(--pine);border-radius:24px;
+  box-shadow:0 2px var(--pine);font-weight:bold
+}
+html:root body[data-share-page-date] main .card :is(.card-actions .btn-note,.photo-ledger-input-footer .btn:last-child):not([disabled],[aria-disabled=true]),
+html:root body[data-share-view] .ledger-view .nav a.button:first-child,
+html:root body[data-share-view] #ledger-input-top,html:root body[data-ledger-input] #save-return:not(:disabled),
+html:root body[data-share-page-date] main [data-daily-clearance] a.btn{
+  color:var(--pine);background:var(--gold);border:2px solid var(--pine);box-shadow:0 2px var(--pine);border-radius:28px
+}
+html:root body[data-share-page-date] main .card .card-actions .btn[aria-expanded=true]:not(:disabled){
+  background:var(--navy-action);color:white
+}
+html:root body[data-share-view] .ledger-view table th,html:root body[data-ledger-input] .plan-grid th{background:#ffdf64;color:var(--pine)}
+html:root body[data-share-view] main .ledger-view tr:nth-child(even) td:not(.total,[style],[class]){background:#f1f2ce}
+html:root body[data-ledger-input] main :is(input,textarea,select):not(:disabled,[aria-invalid=true]){background:#fffef3;border-radius:10px;color:#103e32}
+html:root body[data-ledger-input] .save-controls{background:var(--cream);border:2px solid var(--pine);border-radius:16px}
+html:root body:has(#welcome) main{background:var(--cream);color:var(--pine);border-inline:2px solid var(--pine)}
+html:root body:has(#welcome) main>header{background:var(--pine);color:var(--cream)}
+html:root body:has(#welcome) main>header :is(h1,p){color:var(--cream)}
+html:root body:has(#welcome) main>header .back{color:var(--pine);background:var(--cream)}
+html:root body .status-section>h2,html:root body:has(.castle) main>h2,html:root body:has(.portal-page-header)>h2{
+  background:var(--cream);color:var(--pine);border-radius:14px;padding:6px 12px;width:fit-content;max-width:100%;box-sizing:border-box
+}
+html:root body[data-catalog-version] header h1{
+  font:400 25px/1.55 var(--display);color:var(--verm);letter-spacing:-.04em
+}
+html:root body[data-catalog-version] #filters{background:var(--cream);border:2px solid var(--pine)}
+html:root body[data-ledger-input] main>section:not(.save-controls){border-radius:17px!important;border:2px solid var(--pine)!important}
+html:root body #welcome{border-radius:22px;background:var(--cream);color:var(--pine);box-sizing:border-box}
+html:root body #welcome>img{margin-inline:auto;width:clamp(100px,26vh,245px);height:auto}
+html:root body #welcome>h2{font-size:clamp(22px,4vw,29px);text-align:center;margin-top:0}
+html:root body #welcome #account-entry{background:var(--gold);border:2px solid var(--pine);border-radius:26px;color:var(--pine);box-shadow:0 3px var(--pine)}
+html:root body:has(.month-nav) .tab-bar{background:var(--cream);border-block:1px solid var(--pine)}
+html:root body:has(.month-nav) .view-panel.active{background:var(--cream);border-radius:16px}
+html:root body:has(.castle) .entry{background:var(--cream);color:var(--pine);border:2px solid var(--pine);border-radius:18px;box-shadow:var(--screen-depth)}
+html:root body .wrap:has(>.crumb){background:var(--cream);color:var(--pine);border:2px solid var(--pine);border-radius:20px;padding:18px;box-sizing:border-box}
+html:root body :is(.forest-home,.portal-header,[data-share-page-date] main,.ledger-view) :is(a,button):focus-visible{outline:3px solid #2852a1;outline-offset:2px}
+}
+@media screen and (max-width:850px){
+ html:root:root::before{background-size:max(100%,680px) auto;mask-image:linear-gradient(to top,black 0 245px,transparent 340px)}
+ html:root body:is([data-share-page-date],[data-share-view],[data-ledger-input],:has(.month-nav))>header,html:root body .portal-page-header{padding:10px}
+ html:root body:is([data-share-page-date],[data-share-view],[data-ledger-input],:has(.month-nav))>header h1::after,html:root body .portal-page-header h1::after{width:2em;height:2em;margin:-.23em 0 -.2em .25em}
+}
+@media screen and (max-width:450px){
+ html:root body[data-share-page-date]>header h1::after,html:root body .portal-page-header h1::after,html:root body:has(.month-nav)>header h1::after{display:none}
+}
+@media screen and (forced-colors:active){
+ html:root body :is(h1,h2){-webkit-text-stroke:0!important;filter:none!important}
+ html:root:root::before{display:none}
+}
+/* Older generated sections use this paragraph solely for the build command. */
+p.footer-note:has(>code:only-child){display:none}

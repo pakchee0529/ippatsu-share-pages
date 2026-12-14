@@ -8762,12 +8762,6 @@ a.portal-menu-item:focus-visible {{
   padding: 0.65rem 0.75rem;
 }}
 {PORTAL_TOP_TODAY_SCHEDULE_CSS}
-.footer-note {{
-  margin-top: 1.5rem;
-  font-size: 0.82rem;
-  color: var(--muted-b);
-  text-align: center;
-}}
 html, body {{ overflow-x: clip; }}
 body {{ max-width: 54rem; padding-block: 24px 48px; font-family: var(--top-font); }}
 .portal-header {{ padding-block: 8px 16px; border-bottom: 1px solid var(--border-b); }}
@@ -8785,8 +8779,8 @@ body {{ max-width: 54rem; padding-block: 24px 48px; font-family: var(--top-font)
 .assistant-entry img {{ width:40px; height:40px; object-fit:contain; }}
 </style>
 <link rel="stylesheet" href="./assets/portal-palette.css">
-  <link rel="stylesheet" href="./assets/field-shortcuts.css?v=261213b">
-  <script defer src="./assets/field-shortcuts.js?v=261213b"></script>
+  <link rel="stylesheet" href="./assets/field-shortcuts.css?v=261214f">
+  <script defer src="./assets/field-shortcuts.js?v=261214f"></script>
 </head>
 <body>
   <header class="portal-header">
@@ -8830,7 +8824,6 @@ body {{ max-width: 54rem; padding-block: 24px 48px; font-family: var(--top-font)
     <!-- scheduled-days:end -->
   </div>
 
-  <p class="footer-note">このページは <code>scripts/generate_portal.py</code> で再生成できます。</p>
   <script>
 {today_schedule_js}
 

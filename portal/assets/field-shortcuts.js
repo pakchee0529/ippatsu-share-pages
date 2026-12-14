@@ -57,3 +57,50 @@
   window.addEventListener('pageshow', refresh);
   refresh();
 })();
+// Keep the generated links, the original heading text and the no-script/print layout.
+(() => {
+  const list = document.querySelector('body > .card-list');
+  const agenda = document.querySelector('body > .today-schedule');
+  if (!list || !agenda || !document.querySelector('.portal-header') || list.closest('.forest-days')) return;
+  const main = document.createElement('main');
+  main.className = 'forest-home';
+  const days = document.createElement('section');
+  days.className = 'forest-days';
+  const heading = document.createElement('h2');
+  heading.textContent = '日別の共有';
+  const years = new Set(Array.from(list.querySelectorAll('.schedule-date'), el=>el.textContent.split('年')[0]));
+  agenda.before(main);
+  main.append(agenda, days);
+  days.append(heading, list);
+  for (const card of list.querySelectorAll('.card')) {
+    const link = card.querySelector('a.btn');
+    const title = card.querySelector('.card-title');
+    const area = title?.querySelector('.schedule-area');
+    const match = title?.querySelector('.schedule-date')?.textContent.match(/^(\d{4})年(\d{1,2})月(\d{1,2})日$/);
+    if (!link || !match || !area || card.querySelectorAll('a,button').length !== 1) continue;
+    const [,year,month,day] = match;
+    const weekday = '日月火水木金土'[new Date(Date.UTC(+year,+month-1,+day)).getUTCDay()];
+    const span = (cls, text='') => {
+      const node = document.createElement('span');
+      node.className = cls;
+      node.textContent = text;
+      return node;
+    };
+    const row = span('forest-row');
+    row.hidden = true;
+    row.setAttribute('aria-hidden','true');
+    const date = span('forest-date');
+    if (years.size > 1 || +year !== new Date().getFullYear()) date.append(span('forest-year', year+'年'));
+    date.append(span('forest-month', +month+'/'),span('forest-num', +day),span('forest-week',weekday));
+    const places = span('forest-area');
+    const parts = area.textContent.trim().split('・');
+    parts.forEach((part,i)=>places.append(span('forest-place', part+(i+1<parts.length?'・':''))));
+    row.append(date, places, span('forest-count',title.querySelector('.schedule-count')?.textContent||''),span('forest-arrow','➜'));
+    const original = span('forest-action');
+    const action = link.textContent.trim();
+    while (link.firstChild) original.append(link.firstChild);
+    link.setAttribute('aria-label',title.textContent.trim()+' '+weekday+'曜日 '+action);
+    link.append(original,row);
+    card.classList.add('forest-day');
+  }
+})();
