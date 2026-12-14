@@ -7,6 +7,16 @@ import {sectionActive} from './special-summary.mjs?v=20261203-cut-details-r1';
 const codes = [...['E','N'].flatMap(k => [10,20,30,40,50,60].map(n => k+n)), 'TK','TR','SB'];
 const columns = [...codes,'transport','guard','photos'];
 const axis = [348,393,438,483,528,573,618,663,708,753,798,843,888,933,978,1113,1158,1204];
+// Layouts with verified, ascending management-number order. Only the
+// page fingerprint, layout geometry and a digest of the full basis are shipped.
+const checkedLayouts = {
+  '6406': {"sha":"a63d45b7673e5b6d9c896e0cd668ba1601f48a7c8115545d977e72e0d15be82e","dx":-1,"slope":-0.0015,"total":1083,"first":442,"n":7,"proof":"a72bd2bd5fe4d9e846325a5f04beafcc188181cbb37cf4ca1726154b36abeef8"},
+  '6407': {"sha":"ff3489cd7ef504b3be3d0aea60f31da647cbbbbd1a43c55cb94e9cf31c3cf94a","dx":0,"slope":-0.0046,"total":1081.5,"first":439,"n":4,"proof":"48cfd9cf225c0fcafb3c36b12090e68f4ccd4e8eddd4fb25fcc2f3448c1d94d8"},
+  '6408': {"sha":"444cd4e95b1400af57515b606fcbe6293ce814ff0b460277e89a7b04914b421a","dx":4,"slope":-0.0026,"total":1085,"first":442,"n":5,"proof":"ce0fdfb69251333f53a1274287f0c307b4bceab3137932e0ac30ffd218cc9872"},
+  '6409': {"sha":"715bd7166d6dbb98dbfd5aff1e7543ce23752edf8f7b2c135746c3980dd65418","dx":5,"slope":-0.0033,"total":1086,"first":443,"n":3,"proof":"6ad58afcc5690f8fa76266e17e311a5418913091af12023cf4f2e0d36625c725"},
+  '6410': {"sha":"9f655bbe49691e72a317f4844f41313ee491f73839ad715edbc43cb3b5b4eb61","dx":3,"slope":-0.005,"total":1082,"first":440,"n":1,"proof":"567cd7f5c040153e25d90bb1a41d1b1992cc708f93b982b57f81d0660ac10da7"},
+};
+
 const profiles = {
   '6399': {
     sha:'33a603093f696f2282e62b08ff9deada79b045c7abe8e61e050f48984c53d952',
@@ -106,7 +116,7 @@ export function savedSubmissionRow(document, revision, {records, photos}={}) {
   const number = caseNumber(document.case.management_no);
   if (!design || !/^\d{8}$/.test(number)) throw Error('設計番号と管理番号を確認してください。');
   const clearance = ui && Object.hasOwn(ui,'clearanceM') ? ui.clearanceM : document.clearanceM;
-  if (typeof clearance!=='number'||!Number.isFinite(clearance)||clearance<0) throw Error('保存台帳の離隔を確認してください。');
+  if (!(checkedLayouts[design] && clearance===null) && (typeof clearance!=='number'||!Number.isFinite(clearance)||clearance<0)) throw Error('保存台帳の離隔を確認してください。');
   const initial = {}, final = {};
   for (const code of codes) {
     const matches = records.filter(item=>item.code===code);
@@ -123,10 +133,25 @@ export function savedSubmissionRow(document, revision, {records, photos}={}) {
     throw Error('枝切りの写真枚数を確認してください。');
   }
   return {design,number,revision,day:document.case.work_date,episode:document.case.episode_no,
-    initial,final,photos:photosForBranch,clearance};
+    initial,final,photos:photosForBranch,clearance,
+    ...(checkedLayouts[design]?{span:String(document.case.span_label??'')}:{}),
+  };
 }
 
 export function validateRows(design, rows) {
+  const layout=checkedLayouts[design];
+  if (layout) {
+    if (rows.length!==layout.n || rows.some(r=>r.design!==design || !/^\d{8}$/.test(r.number)) ||
+        new Set(rows.map(r=>r.number)).size!==layout.n) {
+      throw Error('B'+design+' の全'+layout.n+'径間の保存台帳がそろってから作成してください。');
+    }
+    const ordered=[...rows].sort((a,b)=>Number(a.number)-Number(b.number));
+    return {...layout,rows:ordered.map((row,i)=>({
+      number:row.number,y:layout.first+i*50,
+      // Only these checked originals have a printed count equal to this sum.
+      photo:codes.slice(0,6).reduce((total,k)=>total+row.initial[k],0)
+    }))};
+  }
   const profile = profiles[design];
   if (!profile) throw Error('この設計番号の原本レイアウトは未確認です。');
   if (rows.length!==profile.rows.length || new Set(rows.map(row=>row.number)).size!==rows.length ||
@@ -152,7 +177,8 @@ export function submissionEdits(design, rows, confirmed={}) {
       throw Error('伐採日は月/日で3日分まで入力してください。');
     }
     const clearance = extra.clearance??row.clearance;
-    if (typeof clearance!=='number'||!Number.isFinite(clearance)||clearance<0||clearance>99.9) throw Error('離隔を確認してください。');
+    const unmeasured=profile.proof && clearance===null && extra.blankConfirmed===true;
+    if (!unmeasured && (typeof clearance!=='number'||!Number.isFinite(clearance)||clearance<0||clearance>99.9)) throw Error('離隔を確認してください。');
     for (const [i,field] of columns.entries()) {
       const value = values[field];
       if (value===undefined) continue;
@@ -161,7 +187,8 @@ export function submissionEdits(design, rows, confirmed={}) {
       originalTotals[field] = (originalTotals[field]??0)+(before[field]??0);
       if (value!==before[field]) edits.push({x:axis[i]+profile.dx,y:position.y,value,old:before[field]||null});
     }
-    edits.push({x:302+profile.dx,y:position.y,dates},{x:1572,y:position.y,value:clearance.toFixed(1)});
+    edits.push({x:302+profile.dx,y:position.y,dates});
+    if (!unmeasured) edits.push({x:1572,y:position.y,value:clearance.toFixed(1)});
   }
   for (const [i,field] of columns.entries()) {
     if ((totals[field]??0)!==(originalTotals[field]??0)) {
@@ -176,6 +203,17 @@ async function originalHash(bytes) {
 }
 
 async function verifyBaseline(profile, rows) {
+  if (profile.proof) {
+    const basis=profile.rows.map(position=>{
+      const row=rows.find(r=>r.number===position.number);
+      if (!codes.every(code=>count(row.initial[code]) && count(row.final[code]))) throw Error('台帳の数量を確認してください。');
+      return [row.number,...codes.map(c=>row.initial[c])].join(',');
+    }).join('|');
+    if (await originalHash(new TextEncoder().encode(basis))!==profile.proof) {
+      throw Error('管理番号または元数量が照合済みの原票と異なります。');
+    }
+    return;
+  }
   for (const row of rows) {
     const position = profile.rows.find(position=>position.number===row.number);
     const serialized = codes.map(code=>row.initial[code]).join(',');
@@ -209,7 +247,12 @@ export async function buildSubmissionPdf(pdfLib, bytes, design, rows, confirmed=
     const label = String(value);
     page.drawText(label,{...position(px,py,-font.widthOfTextAtSize(label,size)/2),rotate:pdfLib.degrees(angle),size,color:red,font});
   };
-  for (const entry of submissionEdits(design,rows,confirmed)) {
+  for (const edit of submissionEdits(design,rows,confirmed)) {
+    const entry={...edit};
+    if (profile.slope) {
+      entry.y+=(entry.x-400)*profile.slope;
+      if (entry.total) entry.x-=2;
+    }
     if (entry.dates) {
       entry.dates.forEach((date,i)=>text(date,entry.x,entry.y-9+i*12,6.5));
       continue;
@@ -219,7 +262,7 @@ export async function buildSubmissionPdf(pdfLib, bytes, design, rows, confirmed=
       page.drawLine({start:position(entry.x-oldWidth,entry.y),end:position(entry.x+oldWidth,entry.y),color:red,thickness:.55});
       // Changed totals use the space directly below their column. In a detail
       // row, the right corner keeps the red digits away from the old baseline.
-      const x = entry.total ? entry.x : entry.x + 9;
+      const x = entry.total ? entry.x : entry.x + (profile.slope && String(entry.value).length>=3 ? 4 : 9);
       const y = entry.y + (entry.total ? 38 : 19);
       text(entry.value,x,y,7);
     } else {
@@ -247,6 +290,7 @@ function download(bytes, name) {
   setTimeout(()=>URL.revokeObjectURL(href),30000);
 }
 export function attachSubmissionButton(container, design, loadRows) {
+  if (checkedLayouts[design]) return mountCheckedSheet(container,design,loadRows);
   if (!profiles[design]) return;
   const button=el('button','提出用付託PDFを作成');
   button.type='button';button.className='button';button.dataset.futakuSubmission='true';container.append(button);
@@ -332,12 +376,249 @@ export async function archivedSubmissionRows(design, cases, fetcher=fetch) {
 
 export async function completeDailySubmissionRows(design, current, fetcher=fetch) {
   const profile = profiles[design];
-  if (!profile || current.length===profile.rows.length) return current;
-  const missing = new Set(profile.rows.map(position=>position.number));
+  const layout=checkedLayouts[design];
+  if (layout ? current.length>=layout.n : (!profile || current.length===profile.rows.length)) return current;
+  const missing = new Set(profile?.rows.map(position=>position.number)??[]);
   for (const row of current) missing.delete(row.number);
   const response = await fetcher(new URL('../archive/archive-v2-r1/catalog.json',import.meta.url),{cache:'no-store'});
   if (!response.ok) throw Error('別日に施工した径間の完了アーカイブを取得できません。');
   const {cases} = await response.json();
-  const remaining = await archivedSubmissionRows(design,cases.filter(item=>missing.has(item.management_no)),fetcher);
+  const remaining = await archivedSubmissionRows(design,cases.filter(item=>layout ? !current.some(row=>row.number===item.management_no) : missing.has(item.management_no)),fetcher);
   return [...current,...remaining];
+}
+
+// The reference sheet contains only fields checked against the saved ledger.
+// All drawing happens on this device. No uploaded file or generated PDF is sent.
+async function referenceSheet(lib, design, rows, values) {
+  const layout=validateRows(design,rows);
+  await verifyBaseline(layout,rows);
+  submissionEdits(design,rows,values);
+  const canvas=document.createElement('canvas');
+  canvas.width=3368;
+  canvas.height=2380;
+  const g=canvas.getContext('2d');
+  if(!g) throw Error('印刷用の画面を作成できません。');
+  g.scale(2,2);
+  const ink='#162535',red='#bf1322',soft='#516579',teal='#14645e';
+  function fill(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h);}
+  function line(x,y,x2,y2,color='#83929c',width=1) {
+    g.beginPath();g.strokeStyle=color;g.lineWidth=width;g.moveTo(x,y);g.lineTo(x2,y2);g.stroke();
+  }
+  function text(label,x,y,size=19,color=ink,bold=false,alignment='center',width=1640) {
+    g.fillStyle=color;g.font=(bold?'bold ':'')+size+'px "Yu Gothic UI", Meiryo, sans-serif';
+    g.textAlign=alignment;g.textBaseline='middle';g.fillText(String(label),x,y,width);
+  }
+  fill(0,0,1684,1190,'white');
+  text('付託　施工後の変更確認',54,79,35,ink,true,'left');
+  text('B'+design,1628,79,36,ink,true,'right');
+  text('台帳から再現した確認用　／　原票ではありません',55,132,21,teal,true,'left');
+  text('黒字は付託の元数量　　赤字は変更後の数量・記入値',1628,132,20,soft,false,'right');
+  const widths=[225,98,...codes.map(()=>55),83,91,84,78];
+  const start=54, xs=[start];
+  for(const w of widths) xs.push(xs.at(-1)+w);
+  const last=xs.at(-1),top=179,body=299,h=86;
+  const bottom=body+(rows.length+1)*h;
+  fill(start,top,last-start,body-top,'#edf3f4');
+  fill(start,bottom-h,last-start,h,'#edf3f4');
+  const center=i=>(xs[i]+xs[i+1])/2;
+  for(let i=0;i<xs.length;i++){
+    const thick=[0,2,8,14,17,21].includes(i);
+    line(xs[i],thick||i<=2||i>=14?top:top+46,xs[i],bottom,thick?soft:'#90a2ac',thick?1.6:1);
+  }
+  for(const y of [top,body,bottom-h,bottom]) line(start,y,last,y,soft,1.7);
+  for(let i=1;i<rows.length;i++)line(start,body+i*h,last,body+i*h);
+  line(xs[2],top+46,xs[14],top+46);
+  text('枝切（本）',(xs[2]+xs[8])/2,top+23,20,ink,true);
+  text('根切（本）',(xs[8]+xs[14])/2,top+23,20,ink,true);
+  ['10未満','10–20','20–30','30–40','40–50','50以上'].forEach((v,i)=>{
+    for(const j of [2+i,8+i]){text(v,center(j),top+73,16,ink,true,'center',50);text('cm',center(j),top+96,15,soft);}
+  });
+  for(const [i,label,unit] of [[0,'管理番号','径間名'],[1,'伐採日','月/日'],[14,'竹','本'],[15,'つる','箇所'],
+    [16,'柴','㎡'],[17,'運搬','回'],[18,'ガードマン','人日'],[19,'枝切写真','枚'],[20,'離隔','m']]){
+    text(label,center(i),top+45,18,ink,true,'center',widths[i]-6);
+    text(unit,center(i),top+77,17,soft);
+  }
+  const before={},after={},seen=new Set();
+  const cell=(col,mid,old,value)=>{
+    if(value===undefined)return;
+    const x=center(col);
+    if(value===old){if(old)text(old,x,mid,23,ink,true,'center',48);return;}
+    if(old){
+      text(old,x,mid-17,20,ink,false,'center',46);
+      const length=Math.min(22,5+String(old).length*6);
+      line(x-length,mid-17,x+length,mid-17,red,2);
+    }
+    text(value,x,mid+(old?16:0),24,red,true,'center',widths[col]-7);
+  };
+  layout.rows.forEach((p,i)=>{
+    const row=rows.find(r=>r.number===p.number),v=values[p.number];
+    const old={...row.initial,photos:p.photo};
+    const actual={...row.final,...v.quantities,transport:v.transport,guard:v.guard,photos:v.photos};
+    const y=body+h*(i+.5);
+    text(row.number,center(0),y-14,21,ink,true);
+    text(row.span||'—',center(0),y+15,18,soft,false,'center',211);
+    v.workDates.forEach((label,k)=>text(label,center(1),y+22*(k-(v.workDates.length-1)/2),19,red,true));
+    columns.forEach((key,j)=>{
+      if(actual[key]===undefined)return;
+      seen.add(key);
+      before[key]=(before[key]??0)+(old[key]??0);
+      after[key]=(after[key]??0)+actual[key];
+      cell(j+2,y,old[key],actual[key]);
+    });
+    const clearance=v.clearance??row.clearance;
+    if(clearance!==null)text(clearance.toFixed(1),center(20),y,21,red,true);
+  });
+  text('合計',center(0),bottom-h/2,23,ink,true);
+  columns.forEach((key,i)=>{if(seen.has(key))cell(i+2,bottom-h/2,['transport','guard'].includes(key)?undefined:before[key],after[key]);});
+  text('原票の注記・実費・交渉欄などは再現対象外です。提出時は原票に重ねたPDFで確認してください。',54,bottom+49,19,soft,false,'left');
+  text('運搬・ガードマンは入力済みの値のみ合計しています。空欄は未記入です。',54,bottom+84,18,soft,false,'left');
+  const doc=await lib.PDFDocument.create();
+  doc.setTitle('B'+design+' 付託変更確認（台帳再現）');
+  const page=doc.addPage([842,595]);
+  const image=await doc.embedPng(canvas.toDataURL('image/png'));
+  page.drawImage(image,{x:0,y:0,width:842,height:595});
+  return doc.save();
+}
+
+async function guardValues(design,rows) {
+  const result={};
+  await Promise.all([...new Set(rows.map(r=>r.day))].map(async day=>{
+    const response=await fetch('https://evmgsqdrojxppxknrzfk.supabase.co/functions/v1/photo-ledger-v2?guard_day='+day,{cache:'no-store'});
+    if(!response.ok)throw Error('ガードマン実績を確認できません。通信を確認して開き直してください。');
+    const g=await response.json();
+    if(g.workDay!==day || !Object.hasOwn(g,'personDays'))throw Error('ガードマンの施工日を確認してください。');
+    if(g.personDays===null || g.design!==design)return;
+    if(!count(g.personDays) || !rows.some(r=>r.day===day&&r.number===g.managementNo))
+      throw Error('ガードマンの割当先を確認してください。');
+    result[g.managementNo]=g.personDays;
+  }));
+  return result;
+}
+
+function mountCheckedSheet(container,design,loadRows) {
+  const open=el('button','付託を確認・印刷　B'+design);
+  open.type='button';open.className='button';open.dataset.futakuSubmission='true';container.append(open);
+  open.onclick=async()=>{
+    if(open.disabled)return;
+    open.disabled=true;
+    const d=el('dialog'),title=el('h2','提出用付託　B'+design),message=el('p','原票の元数量と保存台帳を照合中です。');
+    const close=el('button','閉じる'),form=el('form'),preview=el('section');
+    let href;
+    d.setAttribute('aria-label',title.textContent);
+    message.setAttribute('role','status');
+    close.type='button';close.onclick=()=>d.close();
+    d.className='orderProof';
+    const style=el('style',[
+      'dialog.orderProof{width:min(1020px,96vw);max-width:96vw;max-height:94vh;overflow:auto;padding:18px;border:1px solid #9daeb7;border-radius:14px;background:white;color:#182b3a;text-align:left;box-sizing:border-box}',
+      '.orderProof::backdrop{background:#0b253773}.orderProof h2{font-size:21px;margin:4px 0 14px}',
+      '.orderProof .bar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.orderProof .bar :first-child{margin-right:auto}',
+      '.orderProof label{display:flex;flex-direction:column;gap:3px;font-size:14px;color:#334b58;max-width:100%}',
+      '.orderProof input{min-width:0;max-width:100%;box-sizing:border-box;padding:7px 6px;border:1px solid #92a7b0;border-radius:5px;font:inherit;background:white;color:#102c3a}',
+      '.orderProof fieldset{margin:13px 0;padding:12px;min-width:0;background:#f6f9fa;border:1px solid #cfdee2;border-radius:10px}',
+      '.orderProof legend{font-weight:700;font-size:16px;color:#165e58}.orderProof p{line-height:1.5;margin:7px 0 12px;font-size:15px;white-space:normal}',
+      '.orderProof .values{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(122px,100%),1fr));gap:8px}',
+      '.orderProof .values input{width:100%}.orderProof [type=checkbox]{width:20px;height:20px}',
+      '.orderProof .foot{position:sticky;bottom:0;background:white;padding:12px 0;border-top:1px solid #cbd8df}',
+      '.orderProof button,.orderProof a{display:inline-block;font:inherit;font-size:15px;cursor:pointer;border:1px solid #b1c2c8;color:#164758;background:white;border-radius:8px;padding:10px 14px;text-decoration:none}',
+      '.orderProof .primary{background:#006c60;border-color:#006c60;color:white;font-weight:700}.orderProof iframe{width:100%;height:60vh;margin-top:12px;border:1px solid #cbd8df}',
+      '.orderProof [hidden]{display:none!important}.orderProof details{padding:8px 0}.orderProof summary{cursor:pointer;font-weight:600}'
+    ].join('\n'));
+    const head=el('div');head.className='bar';head.append(title,close);
+    d.append(style,head,message,form,preview);document.body.append(d);
+    preview.hidden=true;
+    d.onclose=()=>{if(href)URL.revokeObjectURL(href);d.remove();open.disabled=false;};
+    d.showModal();
+    try{
+      const rows=await loadRows(),layout=validateRows(design,rows);
+      await verifyBaseline(layout,rows);
+      const guards=await guardValues(design,rows);
+      if(!d.open)return;
+      const instructions='台帳から明細を再現します。ガードマンは計上先の保存値を使います。ここでの入力は台帳を変更しません。';
+      message.textContent=instructions;
+      const fields=new Map();
+      for(const pos of layout.rows){
+        const row=rows.find(r=>r.number===pos.number);
+        const group=el('fieldset'),box=el('div'),f={};box.className='values';
+        fields.set(row.number,f);
+        group.append(el('legend',row.number+'　'+row.span));
+        const edits=codes.filter(k=>row.initial[k]!==row.final[k]).map(k=>quantityLabel(k)+' '+row.initial[k]+' → '+row.final[k]+quantityUnit(k));
+        if(row.photos!==pos.photo)edits.push('枝切写真 '+pos.photo+' → '+row.photos+'枚');
+        group.append(el('p',edits.join('　／　')||'台帳の施工数量・写真枚数は元のままです。'),box);
+        for(const [key,label,value] of [['dates','伐採日（月/日）',dateLabel(row.day)],['transport','運搬（回）',''],
+          ['guard','ガードマン（人日）',guards[row.number]??''],['photos','枝切写真（枚）',row.photos],
+          ['TK','竹（本）',row.final.TK],['clearance','離隔（m）',row.clearance??'']]){
+          const input=el('input'),wrapper=el('label',label);
+          if(key==='guard'){
+            input.value=value;
+            input.readOnly=true;
+            f.guard=input;
+            if(value!==''){wrapper.append(input);box.append(wrapper);}
+            continue;
+          }
+          input.type=key==='dates'?'text':'number';input.value=value;
+          if(input.type==='number'){input.min='0';input.step=key==='clearance'?'0.1':'1';}
+          if(key==='clearance')input.max='99.9';
+          input.required=!['guard','transport'].includes(key);
+          f[key]=input;wrapper.append(input);box.append(wrapper);
+        }
+        if(row.clearance===null){
+          const blank=el('input'),wrapper=el('label','未測定・空欄');
+          blank.type='checkbox';
+          blank.onchange=()=>{f.clearance.required=!blank.checked;if(blank.checked)f.clearance.value='';};
+          f.clearance.oninput=()=>{blank.checked=false;f.clearance.required=true;};
+          wrapper.append(blank);box.append(wrapper);f.blank=blank;
+        }
+        form.append(group);
+      }
+      const file=el('input'),source=el('details'),overlay=el('button','原票に赤字を入れる');
+      file.type='file';file.accept='.pdf,application/pdf';file.setAttribute('aria-label','B'+design+' の原票PDF');
+      source.append(el('summary','原票を使う場合　B'+design+'.pdf'),el('p','この端末内だけで照合します。'),file,overlay);
+      const proof=el('button','台帳から再現して確認'),foot=el('div');
+      proof.className='primary';foot.className='bar foot';
+      foot.append(el('span','黒字は元数量、赤字は変更後の数値'),proof);
+      form.append(source,foot);
+      form.onsubmit=async e=>{
+        e.preventDefault();
+        if(form.inert)return;
+        const original=source.open && e.submitter===overlay;
+        if(original&&!file.files[0]){file.click();return;}
+        try{
+          form.inert=true;
+          message.textContent='最新の保存内容を確認しています。';
+          const confirmed={};
+          for(const [number,f] of fields){
+            const dates=f.dates.value.trim().split(/\s+/);
+            const ref=rows.find(row=>row.number===number);
+            if(new Set(dates).size!==dates.length || dates.some(day=>{
+              const [m,n]=day.split('/').map(Number);
+              const year=2000+Number(ref.day.slice(0,2))-(m>Number(ref.day.slice(2,4))?1:0);
+              return n>new Date(Date.UTC(year,m,0)).getUTCDate();
+            }))throw Error(number+' の伐採日を確認してください。');
+            confirmed[number]={workDates:dates,photos:Number(f.photos.value),quantities:{TK:Number(f.TK.value)},
+              clearance:f.clearance.value===''?null:Number(f.clearance.value),blankConfirmed:f.blank?.checked===true,
+              ...(f.transport.value===''?{}:{transport:Number(f.transport.value)}),
+              ...(f.guard.value===''?{}:{guard:Number(f.guard.value)})};
+          }
+          const [latest,now,lib]=await Promise.all([loadRows(),guardValues(design,rows),pdfLibrary()]);
+          if(JSON.stringify(rows)!==JSON.stringify(latest)||rows.some(r=>guards[r.number]!==now[r.number]))
+            throw Error('台帳またはガードマン実績が変わりました。開き直して確認してください。');
+          const bytes=original?await buildSubmissionPdf(lib,await file.files[0].arrayBuffer(),design,rows,confirmed):
+            await referenceSheet(lib,design,rows,confirmed);
+          if(!d.open)return;
+          if(href)URL.revokeObjectURL(href);
+          href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+          const back=el('button','修正に戻る'),print=el('a','印刷用PDFを開く'),save=el('a','PDFを保存'),frame=el('iframe'),bar=el('div');
+          back.type='button';bar.className='bar';print.className='primary';
+          save.href=print.href=frame.src=href;print.target='_blank';print.rel='noopener';
+          save.download='B'+design+(original?'_施工後提出用.pdf':'_台帳再現_確認用.pdf');
+          frame.title=save.download;bar.append(back,save,print);preview.replaceChildren(bar,frame);
+          form.hidden=true;preview.hidden=false;d.scrollTop=0;
+          message.textContent=original?'照合済みの原票に赤字を反映しました。':'台帳再現・確認用です。原票の注記や実費などは含みません。';
+          back.onclick=()=>{form.hidden=false;preview.hidden=true;message.textContent=instructions;d.scrollTop=0;};
+        } catch(error){message.textContent=error.message;d.scrollTop=0;}
+        finally{form.inert=false;}
+      };
+    }catch(error){message.textContent=error.message;}
+  };
+  return open;
 }
