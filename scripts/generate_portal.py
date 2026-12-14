@@ -8778,7 +8778,7 @@ body {{ max-width: 54rem; padding-block: 24px 48px; font-family: var(--top-font)
 .assistant-entry {{ display:inline-flex; align-items:center; justify-content:center; margin-left:auto; width:48px; height:44px; border:1px solid var(--border-b); border-radius:12px; background:var(--top-legacy-color-3); }}
 .assistant-entry img {{ width:40px; height:40px; object-fit:contain; }}
 </style>
-<link rel="stylesheet" href="./assets/portal-palette.css">
+<link rel="stylesheet" href="./assets/portal-palette.css?v=261214f">
   <link rel="stylesheet" href="./assets/field-shortcuts.css?v=261214f">
   <script defer src="./assets/field-shortcuts.js?v=261214f"></script>
 </head>

@@ -25,6 +25,7 @@ class PortalRefresh(unittest.TestCase):
             self.assertIn('../share/301102/', text)
             self.assertNotIn('で再生成できます', text)
             self.assertEqual(text.count('field-shortcuts.js'), 1)
+            self.assertIn('portal-palette.css?v=261214f', text)
         for marker, pos in [(b'<!-- scheduled-days:start -->', 0),
                             (b'<!-- scheduled-days:end -->', 2)]:
             self.assertEqual(source.partition(marker)[pos], output.partition(marker)[pos])
