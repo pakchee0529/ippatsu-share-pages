@@ -81,6 +81,31 @@ def _with_assistant_link(text, date):
                   count=1, flags=re.S)
 
 
+def _retain_case_bindings(text, date, entries):
+    """Keep existing case checks on a regenerated day. Never infer one from position."""
+    configs = re.findall(r'<script id="shared-ledger-config" type="application/json">(.*?)</script>', text, re.S)
+    if not configs:
+        return
+    if len(configs) != 1:
+        raise ValueError('Ambiguous shared ledger config')
+    previous = json.loads(configs[0])
+    if previous.get('date') != date:
+        return
+    by_number = {}
+    for row in previous.get('cases', []):
+        number = row['cs']
+        if number in by_number:
+            raise ValueError('Duplicate published management number')
+        by_number[number] = row.get('binding')
+    for entry in entries:
+        binding = by_number.get(entry['cs'])
+        if binding is not None:
+            if not isinstance(binding, str) or not re.fullmatch('[0-9a-f]{64}', binding):
+                raise ValueError('Invalid published case binding')
+            entry['binding'] = binding
+
+
+
 def transform(root:Path,date:str,text:str,*,asset_root=None)->str:
     validate_asset_generation(asset_root or root)
     if not re.fullmatch(r'\d{6}',date):raise ValueError('Invalid shared date')
@@ -108,6 +133,7 @@ def transform(root:Path,date:str,text:str,*,asset_root=None)->str:
     text=re.sub(r'<article\b[^>]*>.*?</article>',card_replace,text,flags=re.S)
     if len({e['cs'] for e in entries})!=len(entries):raise ValueError('Duplicate current CS; cannot bind ledger automatically')
     if not entries:return text
+    _retain_case_bindings(text, date, entries)
     text = _with_assistant_link(text, date)
     config={'date':date,'api':'https://evmgsqdrojxppxknrzfk.supabase.co/functions/v1/photo-ledger-v2','cases':entries}
     text=re.sub(r'<script id="shared-ledger-config" type="application/json">.*?</script>\s*','',text,flags=re.S)
