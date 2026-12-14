@@ -1,5 +1,5 @@
 import {nearbyIntent,nearbyChoice,listCase} from './child-near.mjs';
-import {addition,surveyFile} from './child-add.mjs?v=crown-request2';
+import {addition,pairedRows,spanIdentity,surveyFile} from './child-add.mjs?v=management-pair1';
 import {surveyTemplate,compactSurveyId} from '../assistant/survey-template.mjs?v=childwaiting1';
 import {resizeReference} from './reference.mjs?v=size1';
 import {resolveChoice} from '../assistant/choices.mjs?v=short1';
@@ -28,15 +28,16 @@ function changeRows(item,survey,add,remove){
   for(const row of remove){const label=doc.getElementById(row.key)?.closest('label');if((label?.dataset.referenceNumber||label?.dataset.review)&&label.parentElement.parentElement===group)label.parentElement.remove();else label?.remove();}
   return {title:item.definition.title,html:'<!doctype html>'+doc.documentElement.outerHTML};
 }
-const spanIdentity=name=>name.normalize('NFKC').replace(/[〜～]/g,'~').replace(/\s/g,'');
 const caseNumber=text=>String(text||'').normalize('NFKC').match(/(?:^|管理番号\s*)(\d{8})(?=\s*(?:[／/]|$))/)?.[1];
-function appendWaiting(item,survey,found){
+const caseKey=key=>key.startsWith('span-case-')||key.startsWith('c-');
+function appendWaiting(item,survey,found,paired){
   const doc=new DOMParser().parseFromString(item.definition.html,'text/html');
   const first=doc.getElementById(survey.rows[0]?.key)?.closest('label');
   const group=doc.querySelector('[data-survey-rows]')||first?.parentElement;
   if(!group)throw Error('リストの形式を確認してください。');
-  const add=[],held=(found.held||[]).map(row=>[row.number,row.name,row.message].filter(Boolean).join(' ')||'原票行');
+  const add=[],updated=[],held=(found.held||[]).map(row=>[row.number,row.name,row.message].filter(Boolean).join(' ')||'原票行');
   const ids=new Set(survey.rows.map(r=>r.key));
+  const rows=survey.rows.map(r=>({...r}));
   let skipped=found.duplicates?.length||0;
   for(const row of found.rows){
     if(found.manualNames?.has(spanIdentity(row.name||'')) && !row.case_id && !row.management_no && row.name){
@@ -44,20 +45,44 @@ function appendWaiting(item,survey,found){
       else add.push(row);
       continue;
     }
-    if(typeof row.name!=='string'||!/[〜～~]/.test(row.name)||!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(row.case_id)){
+    const known=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(row.case_id);
+    const manualPair=paired&&!row.case_id&&/^\d{8}$/.test(row.management_no);
+    if(typeof row.name!=='string'||!/[〜～~]/.test(row.name)||(!known&&!manualPair)){
       held.push([row.management_no,row.name,row.review||'案件未確定'].filter(Boolean).join(' '));continue;
     }
-    const full='span-case-'+row.case_id.toLowerCase(),short=compactSurveyId(row.case_id);
-    if(ids.has(full)||ids.has(short)){skipped++;continue;}
+    const full=known?'span-case-'+row.case_id.toLowerCase():null,short=known?compactSurveyId(row.case_id):null;
+    const sameCase=ids.has(full)||ids.has(short);
+    if(!paired&&sameCase){skipped++;continue;}
+    if(paired){
+      const sameName=rows.filter(r=>spanIdentity(r.name)===spanIdentity(row.name));
+      const sameNumber=rows.filter(r=>caseNumber(r.reference)===row.management_no);
+      const existing=sameName[0];
+      if(sameName.length===1&&sameNumber.length===1&&sameNumber[0]===existing&&
+        (existing.key===full||existing.key===short||!known||!caseKey(existing.key))){
+        skipped++;continue;
+      }
+      const label=existing&&doc.getElementById(existing.key)?.closest('label');
+      if(label&&sameName.length===1&&!sameNumber.length&&!existing.reference&&
+        (existing.key===full||existing.key===short||!sameCase&&!caseKey(existing.key))){
+        label.dataset.referenceNumber=row.management_no;
+        if(row.review)label.dataset.review=[existing.review,row.review].filter(Boolean).join(' ');
+        existing.reference=row.management_no;updated.push(row);continue;
+      }
+      if(sameCase||sameName.length||sameNumber.length){
+        held.push(row.management_no+' '+row.name+'（既存行の径間名・管理番号を確認してください）');continue;
+      }
+      rows.push({name:row.name,reference:row.management_no,key:full||''});
+    }
     // A manually entered row may lack a case UUID. Keep both its check and its position intact.
-    if(survey.rows.some(r=>{
-      if(r.key.startsWith('span-case-')||r.key.startsWith('c-'))return false;
+    if(!paired&&survey.rows.some(r=>{
+      if(caseKey(r.key))return false;
       const number=caseNumber(r.reference);
       return number ? number===row.management_no : spanIdentity(r.name)===spanIdentity(row.name);
     })){
       held.push(row.management_no+' '+row.name);continue;
     }
-    ids.add(full);ids.add(short);add.push(row);
+    if(known){ids.add(full);ids.add(short);}
+    add.push(row);
   }
   if(add.length){
     group.dataset.surveyRows='';
@@ -65,9 +90,13 @@ function appendWaiting(item,survey,found){
     const generated=surveyTemplate({title:item.definition.title,rows:add,source});
     const block=new DOMParser().parseFromString(generated.html,'text/html').querySelector('[data-survey-rows]');
     const before=group.querySelector(':scope > [data-survey-notices]');
-    for(const node of [...block.children])group.insertBefore(doc.importNode(node,true),before);
+    for(const node of [...block.children]){
+      const checkbox=node.querySelector('input[type=checkbox]');
+      if(paired&&checkbox&&!caseKey(checkbox.id)&&doc.getElementById(checkbox.id))checkbox.id='visit-'+crypto.randomUUID();
+      group.insertBefore(doc.importNode(node,true),before);
+    }
   }
-  return {add,held,skipped,definition:{title:item.definition.title,html:'<!doctype html>'+doc.documentElement.outerHTML}};
+  return {add,updated,held,skipped,definition:{...item.definition,html:'<!doctype html>'+doc.documentElement.outerHTML}};
 }
 export function childChat(item,survey){
   const el=id=>document.getElementById(id);
@@ -154,24 +183,31 @@ export function childChat(item,survey){
       }
       const selection=surveyCommand&&addition(text,awaitingName);
       if(survey&&(picked||file||selection||surveyCommand&&(awaitingName||/径間を追加/.test(text)))){
+        if(!file&&selection?.incompletePairs){say('径間名と管理番号を組にして、1行に1件ずつ入力してください。');return;}
         if(!picked&&!file&&!selection){awaitingName=true;say('径間名・管理番号・冠称を入力するか、紙の写真やPDFを選んでください。複数の径間名や番号は改行で指定できます。');return;}
         let found,scope;
-        const params=picked?{}:file?{...await surveyFile(file),surveyTitle:item.definition.title}:selection;
-        const reply=picked?{survey:{rows:[picked]}}:await call('sandboxDraft',{turnProtocol:1,interactive:true,template:'survey',prompt:text,...params});
+        const pairs=!picked&&!file&&selection?.pairs;
+        const params=picked?{}:file?{...await surveyFile(file),surveyTitle:item.definition.title}:
+          pairs?{managementNumbers:[...new Set(pairs.map(r=>r.number))]}:selection;
+        const reply=picked?{survey:{rows:[picked]}}:await call('sandboxDraft',{turnProtocol:1,interactive:true,template:'survey',
+          prompt:pairs?params.managementNumbers.join('\n'):text,...params});
         found=reply.survey;
         if(!Array.isArray(found?.rows)||params.waiting&&found.source!=='db-survey-wait')throw Error(reply.question||reply.message||'追加する案件を照合できませんでした。');
         if(params.identifiers)found.manualNames=new Set(params.identifiers.map(spanIdentity));
-        scope=picked?'選んだ候補':file?file.name:params.waiting?(params.waiting.scope==='all'?'現調待ち全件':params.waiting.crown+'の現調待ち'):params.identifiers?'指定の径間・管理番号':'指定の管理番号';
-        const {add,skipped,held,definition}=appendWaiting(item,survey,found);
-        const summary=scope+'：追加 '+add.length+'件、登録済み・重複 '+skipped+'件、要確認 '+held.length+'件。';
+        if(pairs)found=pairedRows(pairs,found);
+        scope=picked?'選んだ候補':file?file.name:params.waiting?(params.waiting.scope==='all'?'現調待ち全件':params.waiting.crown+'の現調待ち'):pairs||params.identifiers?'指定の径間・管理番号':'指定の管理番号';
+        const {add,updated,skipped,held,definition}=appendWaiting(item,survey,found,pairs);
+        const summary=scope+'：追加 '+add.length+'件'+(updated.length?'、管理番号の補完 '+updated.length+'件':'')+'、登録済み・重複 '+skipped+'件、要確認 '+held.length+'件。';
         const notes=[held.length?'照合を保留：'+held.join('、'):'',found.auditNotice].filter(Boolean).map(s=>'\n'+s).join('');
         fileInput.value='';
-        if(!add.length){say(summary+notes);return;}
+        if(!add.length&&!updated.length){say(summary+notes);return;}
         const stored=stamp(definition,appearance(item.definition));
         const size=JSON.stringify({action:'sandboxPublish',id:item.id,revision:item.revision,draft:stored,device:'0'.repeat(64)}).length;
         if(stored.html.length>25000||size>32000){say(summary+'\nまとめて追加するとこのリストの保存上限を超えます。別の現調リストを作るか、径間名を指定して追加してください。');return;}
         awaitingName=false;
-        confirmation(summary+'\n「'+item.definition.title+'」の末尾に追加します。\n'+add.map(row=>[row.management_no,row.name,row.review].filter(Boolean).join('　')).join('\n')+notes,()=>save(definition));return;
+        const details=[...add.map(row=>[row.management_no,row.name,row.review].filter(Boolean).join('　')),
+          ...updated.map(row=>['管理番号を補完',row.management_no,row.name,row.review].filter(Boolean).join('　'))];
+        confirmation(summary+'\n「'+item.definition.title+'」に反映します。\n'+details.join('\n')+notes,()=>save(definition));return;
       }
       if(surveyCommand&&/訪問順|巡回順|近い順|遠い順/.test(text)){
         await survey.ready;const near=text.includes('近い順'),origin=await survey.chooseOrigin();if(!origin)return;const route=survey.route(near,origin.point);if(!route.some(r=>r.center)){say('座標を照合できませんでした。');return;}

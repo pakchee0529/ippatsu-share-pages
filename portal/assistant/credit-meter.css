@@ -1,0 +1,22 @@
+/* Hallmark · component: disclosure · genre: app · theme: field messenger · states: 8 · contrast: pass · v2.0.0 */
+/* Critique: a short rate keeps the title readable and leaves the accounting details one tap away. */
+:is(#usage,.credit-state) summary{min-height:44px;line-height:1.6;font-variant-numeric:tabular-nums}
+:is(#usage,.credit-state) summary:is(:hover,.is-hover){color:var(--green)}
+:is(#usage,.credit-state) summary:is(:active,.is-active){background:var(--soft)}
+:is(#usage,.credit-state) summary:is(:focus-visible,.is-focus){outline:2px solid var(--focus);outline-offset:2px}
+:is(#usage,.credit-state) summary[aria-disabled=true]{color:var(--muted)}
+:is(#usage,.credit-state)[open] summary{font-weight:600}
+#balance-detail{overflow-wrap:anywhere}
+@media (max-width:410px){
+  main>header{padding:8px;gap:4px}
+  main>header h1{font-size:1rem;text-wrap:balance}
+  main>header p{font-size:.75rem}
+  main>header img{width:36px;height:36px}
+  :is(#usage,.credit-state) summary{font-size:.8125rem;padding-inline:0}
+}
+@media (max-width:345px){
+  main>header{gap:4px;padding-inline:4px}
+  main>header h1{font-size:.9375rem}
+  main>header img{width:30px;height:30px}
+  :is(#usage,.credit-state) summary{font-size:.75rem}
+}

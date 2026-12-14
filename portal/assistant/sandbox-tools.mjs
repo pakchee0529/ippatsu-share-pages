@@ -1,3 +1,4 @@
+import {draftRoute,pairDraft} from './draft-route.mjs?v=261214';
 import {sameArt} from '../sandbox/generated-art.mjs?v=multiart1';
 import {usesAttachedPhoto} from '../sandbox/attached-photo.mjs';
 import {surveyRequest,numberInput,spanInputs} from './survey-create.mjs?v=ids1';
@@ -55,7 +56,7 @@ function checkpoint(job=null){
   if(!checkpointKey)return;
   try{
     if(!draft&&!history.length&&!job&&!pendingPublication){checkpointStore.removeItem(checkpointKey);return;}
-    checkpointStore.setItem(checkpointKey,packCheckpoint({history:history.slice(-10),draft,target:target&&{id:target.id,revision:target.revision},survey,photo,job,pendingPublication,renderInfo,previous:previousVersion&&{draft:previousVersion.draft,history:previousVersion.history,photo:previousVersion.photo,info:previousVersion.info}}));
+    checkpointStore.setItem(checkpointKey,packCheckpoint({history:history.slice(-10),draft,target:target&&{id:target.id,revision:target.revision},survey,photo,job,pendingPublication,renderInfo,previous:previousVersion&&{draft:previousVersion.draft,history:previousVersion.history,photo:previousVersion.photo,info:previousVersion.info,survey:previousVersion.survey,target:previousVersion.target&&{id:previousVersion.target.id,revision:previousVersion.target.revision}}}));
   }catch{status.textContent='この端末に続きを保存できませんでした。';}
 }
 const retryWords=/^(?:結果(?:を)?(?:もう一度)?(?:読み直して|読み直す|読んで|再確認して)|(?:もう一度|もう一回)(?:試して|読み直して|お願い)?|再試行(?:して)?)[。！!？?\s]*$/;
@@ -180,7 +181,7 @@ function renderCandidate(candidate,reply,request){
       card.append(choices);
       if(previousVersion){
         const undo=document.createElement('button');undo.textContent='一つ前に戻す';card.append(undo);
-        undo.onclick=()=>{if(busy||!previousVersion)return;const old=previousVersion;previousVersion=null;card.remove();draft=old.draft;card=old.card;history=[...old.history,{role:'assistant',text:'利用者が直前の変更を取り消して、この下書きに戻しました。次の依頼はこの版から続けます。'}];photo=old.photo;renderInfo=old.info;const row=document.createElement('div');row.className='row';row.append(card);log.append(row);card.querySelector('[data-undo]')?.remove();pendingDraft=null;clearRecovery();checkpoint();};
+        undo.onclick=()=>{if(busy||!previousVersion)return;const old=previousVersion;previousVersion=null;card.remove();target=old.target??null;survey=!!old.survey;draft=old.draft;card=old.card;history=[...old.history,{role:'assistant',text:'利用者が直前の変更を取り消して、この下書きに戻しました。次の依頼はこの版から続けます。'}];photo=old.photo;renderInfo=old.info;const row=document.createElement('div');row.className='row';row.append(card);log.append(row);card.querySelector('[data-undo]')?.remove();pendingDraft=null;clearRecovery();checkpoint();};
         undo.dataset.undo='';
       }
       const btn=document.createElement('button');btn.textContent=target?'共有ページに保存':'砂場にページを追加';btn.onclick=()=>send('掲載して');card.append(btn);
@@ -190,20 +191,26 @@ async function generate(job){
     step('依頼内容を準備しています');
     if(!job.payload){
       if(job.file)step('添付ファイルを読み込んでいます');
-      const asset=job.waiting?null:job.file?await readAttachment(job.file):photo;
+      const route=job.route||{survey};
+      const asset=job.waiting||route.pairs?null:job.file?await readAttachment(job.file):route.separate?null:photo;
       job.asset=asset;
-      const managementNumbers=survey&&!asset&&!job.waiting?numberInput(job.text):undefined;
-      const identifiers=survey&&!asset&&!job.waiting&&!managementNumbers?spanInputs(job.text):undefined;
-      job.payload={managementNumbers,identifiers,turnProtocol:1,interactive:true,prompt:job.text,template:survey?'survey':undefined,history:projectHistory(history.slice(-8),(draft||target?.definition)?.html),previous:job.waiting?undefined:draft,...asset,...(job.waiting?{waiting:job.waiting}:{}),id:target?.id,revision:target?.revision};
+      const managementNumbers=route.pairs?.map(p=>p.number)??(route.survey&&!asset&&!job.waiting?numberInput(job.text):undefined);
+      const identifiers=route.survey&&!asset&&!job.waiting&&!managementNumbers?spanInputs(job.text):undefined;
+      const source=route.separate?null:(draft||target?.definition);
+      job.payload={managementNumbers,identifiers,turnProtocol:1,interactive:true,prompt:job.text,template:route.survey?'survey':undefined,
+        history:route.separate?[]:projectHistory(history.slice(-10),source?.html),previous:job.waiting||route.separate?undefined:draft,
+        ...asset,...(job.waiting?{waiting:job.waiting}:{}),id:route.separate?undefined:target?.id,revision:route.separate?undefined:target?.revision};
     }
     step(job.payload.template==='survey'?'現調リストを準備しています':draft||target?'下書きを更新しています':'下書きを作っています');
-    checkpoint({text:job.text,payload:job.payload,asset:job.asset});
-    const resized=!job.file&&(resizeReference(job.text,draft||target?.definition)||targetedEdit(job.text,draft||target?.definition));
-    let reply=resized||!job.file && literalEdit(job.text,draft||target?.definition);
+    checkpoint({text:job.text,payload:job.payload,asset:job.asset,route:job.route});
+    const canEdit=!job.route?.separate&&!job.payload.template&&!job.file;
+    const resized=canEdit&&(resizeReference(job.text,draft||target?.definition)||targetedEdit(job.text,draft||target?.definition));
+    let reply=resized||canEdit&&literalEdit(job.text,draft||target?.definition);
     if(reply)step('指定された文言を変更しています');
     else reply=basicCounter(job.payload);
     if(reply&&!reply.kind)step('カウンターを組み立てています');
     if(!reply)reply=await call('sandboxDraft',job.payload,step);
+    if(job.route?.pairs)reply.survey=pairDraft(job.route.pairs,reply.survey);
     if(['advice','clarify'].includes(reply.kind)){
       const msg=bubble('assistant',reply.message), choices=reply.choices||[];
       const group=document.createElement('div');group.className='suggestions';
@@ -214,7 +221,7 @@ async function generate(job){
       history.push({role:'user',text:job.text},{role:'assistant',text:reply.message,choices});
       photo=job.asset;pendingDraft=null;clearRecovery();checkpoint();return true;
     }
-    const separate=reply.kind==='newDraft';
+    const separate=reply.kind==='newDraft'||job.route?.separate;
     const newPage=separate||(!draft&&!target);
     if(reply.draft?.html){
       step('下書きをブラウザで開いています');
@@ -235,11 +242,11 @@ async function generate(job){
       }
       if(checkedPhoto&&usesAttachedPhoto(reply.draft.html))reply.draft.photo=checkedPhoto;
       reply.draft.html=await preserveBehavior(separate?null:(draft||target?.definition)?.html,reply.draft.html,required,undefined,checkedPhoto,reply.draft.generatedArt);
-      reply.message=[reply.message,checkLabel(required)].filter(Boolean).join('。');
+      reply.message=[reply.message?.trim(),checkLabel(required)].filter(Boolean).join('\n');
     }
     step('受け取った回答を確認しています');
     if(reply?.survey?.source==='db-survey-wait' && Array.isArray(reply.survey.rows) && reply.survey.rows.length===0 && !reply.survey.held?.length){
-      card?.remove();card=null;draft=null;renderInfo={};photo=null;pendingDraft=null;clearRecovery();
+      pendingDraft=null;clearRecovery();
       const message=reply.message||'該当する現調待ち案件は0件でした。冠称を確認するか、径間名や紙の写真を送ってください。';
       history.push({role:'user',text:job.text},{role:'assistant',text:message});bubble('assistant',message);checkpoint();return true;
     }
@@ -255,8 +262,10 @@ async function generate(job){
         if(previousPhoto)candidate.photo=previousPhoto;
       }
       step('下書きのプレビューを組み立てています');
+      const undo=draft&&card?{draft,card,history:history.slice(),photo,info:renderInfo,survey,target}:null;
       if(separate)fresh();
-      previousVersion=draft&&card?{draft,card,history:history.slice(),photo,info:renderInfo}:null;
+      previousVersion=undo;
+      survey=Boolean(reply.survey);
       renderCandidate(candidate,reply,job.text);
       const choices=[...card.querySelectorAll('.suggestions button')].map(b=>b.textContent);
       history.push({role:'user',text:job.text},{role:'assistant',text:[candidate.title+' の下書き',reply.message].filter(Boolean).join('。'),choices});photo=job.asset;
@@ -271,7 +280,7 @@ async function generate(job){
 async function send(text,fromComposer=false){
   if(busy)return;
   const selected=captured||file.files[0];if(!text.trim()&&!selected)return;
-  const initialField=field.value,hadText=Boolean(text.trim());
+  const initialField=field.value;
   if(fromComposer)field.value='';
   let failed=false,consumeFile=true;busy=true;newChat.disabled=true;form.querySelector('button:not([type=button])').disabled=true;
   try{
@@ -313,18 +322,18 @@ async function send(text,fromComposer=false){
       const {items}=await call('sandboxList');const found=/一覧/.test(text)?items:items.filter(i=>text.includes(i.definition.title));
       const msg=bubble('assistant',found.length?'ページを選んでください。':'該当するページが見つかりません。「一覧」と送ってください。');found.forEach(i=>link(msg,i));return;
     }
-    if(survey&&createRequest&&/ゲーム/.test(text)&&!/現調|径間/.test(text))survey=false;
     const requested=surveyRequest(text);
     if(requested!==null&&!target){
       if(!selected&&!requested){beginSurvey(false);return;}
-      survey=true;text=requested||'この資料から径間を取り込んで';
+      text=requested||'この資料から径間を取り込んで';
     }
     const explicitAll=!selected&&allWaiting.test(text);
-    const soloPhoto=!hadText&&selected?.type.startsWith('image/')&&!draft&&!history.length;
-    survey=survey||explicitAll||(!target&&(/現調(?:用)?リスト.{0,8}(?:作|つく)|径間.{0,5}リスト.{0,5}作/.test(text)||soloPhoto));
+    const forSurvey=requested!==null||explicitAll||survey||(!target&&/現調(?:用)?リスト.{0,8}(?:作|つく)|径間.{0,5}リスト.{0,5}作/.test(text));
+    const route=draftRoute(text,forSurvey,!!(target||draft),!!selected);
+    if(route.incompletePairs){bubble('assistant','径間名と管理番号の組み合わせを確認できない行があります。1件ずつ同じ行に並べてください。');failed=true;return;}
     pendingDraft=null;clearRecovery();
-    const waiting=survey&&!selected&&!selection&&(explicitAll||(!draft&&!target&&!photo))?requestedWaiting(text):undefined;
-    failed=!await generate({text:selection?.value||text,file:selected||null,waiting});
+    const waiting=route.survey&&!route.pairs&&!selected&&!selection&&(explicitAll||(!draft&&!target&&!photo))?requestedWaiting(text):undefined;
+    failed=!await generate({text:selection?.value||text,file:selected||null,waiting,route});
   }catch(e){failed=true;const msg=bubble('assistant',e.message==='Failed to fetch'?'通信できませんでした。時間をおいてもう一度試してください。':e.message);
     if(pendingPublication)recovery(msg,'掲載結果を確認','publishCheck');
   }

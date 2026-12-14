@@ -1,3 +1,4 @@
+import {creditText} from './credit-meter.mjs?v=261214';
 import {surveyRequest} from './survey-create.mjs';
 import {numberedChoices,resolveChoice} from './choices.mjs';
 import {workingStatus} from './working.mjs';
@@ -36,7 +37,7 @@ const endpoint="https://evmgsqdrojxppxknrzfk.supabase.co/functions/v1/ippatsu-as
 let token=sessionStorage.getItem("ippatsu.chat.session")||"",history=[],busy=false;
 function mode(on){$("#test-mode").disabled=on;$("#test-mode").textContent=on?"テスト中・保存なし":"テストモード";}
 $("#test-mode").onclick=async()=>{try{mode((await api("test")).test);}catch(e){bubble(e.message);}};
-function show(){const active=!!token;$("#welcome").hidden=active;$("#thread").hidden=!active;$("#usage").hidden=!active;if(!active){$("#usage").open=false;$("#balance-label").textContent="残量 —";}}
+function show(){const active=!!token;$("#welcome").hidden=active;$("#thread").hidden=!active;$("#usage").hidden=!active;if(!active){$("#usage").open=false;$("#balance-label").textContent="API 集計中";}}
 function clear(){forget();resetInputMode();token="";history=[];sessionStorage.removeItem(conversationKey("lastReceipt"));sessionStorage.removeItem(conversationKey("history"));sessionStorage.removeItem("ippatsu.chat.session");sessionStorage.removeItem(conversationKey("pending"));$("#messages").replaceChildren();show();}
 async function api(action,data={}){
   let response;
@@ -244,12 +245,11 @@ async function refreshBalance(){
   try{
     const r=await api("monthlyBalance");
     if(session!==token)return;
-    if(!r.available)throw Error();
-    $("#balance-label").textContent="残り約"+r.remaining+"%";
-    const time=new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}).format(r.checked);
-    $("#balance-detail").textContent="無料枠 $100 ／ 推定残額 $"+Math.max(0,r.budget-r.used).toFixed(2)+"。有効期限 "+r.next.slice(0,10).replaceAll("-","/")+"。"+time+" 集計";
-    balanceTime=Date.now();
-  }catch{if(session===token){$("#balance-label").textContent="残量 —";$("#balance-detail").textContent="無料枠の残量を確認できませんでした。";}}
+    const display=creditText(r);
+    $("#balance-label").textContent=display.label;
+    $("#balance-detail").textContent=display.detail;
+    if(r.available&&!r.stale)balanceTime=Date.now();
+  }catch{if(session===token){const display=creditText(null);$("#balance-label").textContent=display.label;$("#balance-detail").textContent=display.detail;}}
   finally{if(balanceRequest===session)balanceRequest=null;}
 }
 $("#usage").addEventListener("toggle",()=>{if($("#usage").open)refreshBalance();});
