@@ -389,7 +389,7 @@ export async function completeDailySubmissionRows(design, current, fetcher=fetch
 
 // The reference sheet contains only fields checked against the saved ledger.
 // All drawing happens on this device. No uploaded file or generated PDF is sent.
-async function referenceSheet(lib, design, rows, values) {
+async function referenceSheet(design, rows, values) {
   const layout=validateRows(design,rows);
   await verifyBaseline(layout,rows);
   submissionEdits(design,rows,values);
@@ -472,12 +472,9 @@ async function referenceSheet(lib, design, rows, values) {
   columns.forEach((key,i)=>{if(seen.has(key))cell(i+2,bottom-h/2,['transport','guard'].includes(key)?undefined:before[key],after[key]);});
   text('原票の注記・実費・交渉欄などは再現対象外です。提出時は原票に重ねたPDFで確認してください。',54,bottom+49,19,soft,false,'left');
   text('運搬・ガードマンは入力済みの値のみ合計しています。空欄は未記入です。',54,bottom+84,18,soft,false,'left');
-  const doc=await lib.PDFDocument.create();
-  doc.setTitle('B'+design+' 付託変更確認（台帳再現）');
-  const page=doc.addPage([842,595]);
-  const image=await doc.embedPng(canvas.toDataURL('image/png'));
-  page.drawImage(image,{x:0,y:0,width:842,height:595});
-  return doc.save();
+  canvas.setAttribute('role','img');
+  canvas.setAttribute('aria-label','B'+design+' 付託の変更確認（画面専用）');
+  return canvas;
 }
 
 async function guardValues(design,rows) {
@@ -521,7 +518,9 @@ function mountCheckedSheet(container,design,loadRows) {
       '.orderProof .foot{position:sticky;bottom:0;background:white;padding:12px 0;border-top:1px solid #cbd8df}',
       '.orderProof button,.orderProof a{display:inline-block;font:inherit;font-size:15px;cursor:pointer;border:1px solid #b1c2c8;color:#164758;background:white;border-radius:8px;padding:10px 14px;text-decoration:none}',
       '.orderProof .primary{background:#006c60;border-color:#006c60;color:white;font-weight:700}.orderProof iframe{width:100%;height:60vh;margin-top:12px;border:1px solid #cbd8df}',
-      '.orderProof [hidden]{display:none!important}.orderProof details{padding:8px 0}.orderProof summary{cursor:pointer;font-weight:600}'
+      '.orderProof [hidden]{display:none!important}.orderProof .sheet{overflow:auto;margin-top:10px;border:1px solid #ccd7dc}',
+      '.orderProof canvas{display:block;width:100%;min-width:940px;height:auto}',
+      '@media print{dialog.orderProof .sheet,dialog.orderProof canvas,dialog.orderProof form,dialog.orderProof .bar{display:none!important}}'
     ].join('\n'));
     const head=el('div');head.className='bar';head.append(title,close);
     d.append(style,head,message,form,preview);document.body.append(d);
@@ -533,7 +532,7 @@ function mountCheckedSheet(container,design,loadRows) {
       await verifyBaseline(layout,rows);
       const guards=await guardValues(design,rows);
       if(!d.open)return;
-      const instructions='台帳から明細を再現します。ガードマンは計上先の保存値を使います。ここでの入力は台帳を変更しません。';
+      const instructions='変更内容は画面で確認できます。印刷には元の B'+design+'.pdf を使います。ここでの入力は台帳を変更しません。';
       message.textContent=instructions;
       const fields=new Map();
       for(const pos of layout.rows){
@@ -570,20 +569,33 @@ function mountCheckedSheet(container,design,loadRows) {
         }
         form.append(group);
       }
-      const file=el('input'),source=el('details'),overlay=el('button','原票に赤字を入れる');
-      file.type='file';file.accept='.pdf,application/pdf';file.setAttribute('aria-label','B'+design+' の原票PDF');
-      source.append(el('summary','原票を使う場合　B'+design+'.pdf'),el('p','この端末内だけで照合します。'),file,overlay);
-      const proof=el('button','台帳から再現して確認'),foot=el('div');
-      proof.className='primary';foot.className='bar foot';
-      foot.append(el('span','黒字は元数量、赤字は変更後の数値'),proof);
-      form.append(source,foot);
-      form.onsubmit=async e=>{
+      const file=el('input'),proof=el('button','台帳から再現して確認'),foot=el('div');
+      const overlay=el('button','原票を選んで印刷へ');
+      file.type='file';file.hidden=true;file.accept='.pdf,application/pdf';
+      file.setAttribute('aria-label','B'+design+' の原票PDF');
+      d.append(file);
+      proof.type=overlay.type='submit';overlay.className='primary';foot.className='bar foot';
+      foot.append(el('span','原票　B'+design+'.pdf'),proof,overlay);
+      form.append(foot);
+      let paper;
+      const printWithOriginal=()=>{
+        if(!paper){file.value='';file.click();return;}
+        render(true);
+      };
+      file.onchange=()=>{
+        if(!file.files.length || !d.open || form.inert)return;
+        paper=file.files[0];
+        render(true);
+      };
+      form.onsubmit=e=>{
         e.preventDefault();
-        if(form.inert)return;
-        const original=source.open && e.submitter===overlay;
-        if(original&&!file.files[0]){file.click();return;}
+        if(e.submitter===overlay)printWithOriginal();
+        else render(false);
+      };
+      async function render(original){
+        if(!d.open || form.inert)return;
         try{
-          form.inert=true;
+          form.inert=preview.inert=true;
           message.textContent='最新の保存内容を確認しています。';
           const confirmed={};
           for(const [number,f] of fields){
@@ -599,25 +611,50 @@ function mountCheckedSheet(container,design,loadRows) {
               ...(f.transport.value===''?{}:{transport:Number(f.transport.value)}),
               ...(f.guard.value===''?{}:{guard:Number(f.guard.value)})};
           }
-          const [latest,now,lib]=await Promise.all([loadRows(),guardValues(design,rows),pdfLibrary()]);
+          const [latest,now]=await Promise.all([loadRows(),guardValues(design,rows)]);
           if(JSON.stringify(rows)!==JSON.stringify(latest)||rows.some(r=>guards[r.number]!==now[r.number]))
             throw Error('台帳またはガードマン実績が変わりました。開き直して確認してください。');
-          const bytes=original?await buildSubmissionPdf(lib,await file.files[0].arrayBuffer(),design,rows,confirmed):
-            await referenceSheet(lib,design,rows,confirmed);
           if(!d.open)return;
-          if(href)URL.revokeObjectURL(href);
-          href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
-          const back=el('button','修正に戻る'),print=el('a','印刷用PDFを開く'),save=el('a','PDFを保存'),frame=el('iframe'),bar=el('div');
-          back.type='button';bar.className='bar';print.className='primary';
-          save.href=print.href=frame.src=href;print.target='_blank';print.rel='noopener';
-          save.download='B'+design+(original?'_施工後提出用.pdf':'_台帳再現_確認用.pdf');
-          frame.title=save.download;bar.append(back,save,print);preview.replaceChildren(bar,frame);
+          const back=el('button','修正に戻る'),bar=el('div');
+          back.type='button';bar.className='bar';bar.append(back);
+          back.onclick=()=>{
+            preview.replaceChildren();
+            if(href){URL.revokeObjectURL(href);href=null;}
+            form.hidden=false;preview.hidden=true;message.textContent=instructions;d.scrollTop=0;
+          };
+          if(original){
+            // No PDF, link or printer action exists until the original passes both checks.
+            const bytes=await buildSubmissionPdf(await pdfLibrary(),await paper.arrayBuffer(),design,rows,confirmed);
+            if(!d.open)return;
+            href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+            const print=el('a','印刷用PDFを開く'),save=el('a','PDFを保存'),frame=el('iframe');
+            print.className='primary';print.target='_blank';print.rel='noopener';
+            print.href=save.href=frame.src=href;
+            save.download='B'+design+'_施工後提出用.pdf';
+            frame.title=save.download;
+            bar.append(save,print);preview.replaceChildren(bar,frame);
+            overlay.textContent='原票で印刷へ';
+            message.textContent='元の B'+design+'.pdf に赤字を反映しました。印刷用PDFを開いて印刷してください。';
+          }else{
+            const sheet=el('div'),next=el('button',paper?'原票で印刷へ':'原票を選んで印刷へ');
+            next.type='button';next.className='primary';next.onclick=printWithOriginal;
+            sheet.className='sheet';
+            sheet.append(await referenceSheet(design,rows,confirmed));
+            if(!d.open)return;
+            bar.append(next);preview.replaceChildren(bar,sheet);
+            message.textContent='画面確認専用です。印刷には元の B'+design+'.pdf を使い、原票の注記や実費欄を残します。';
+          }
           form.hidden=true;preview.hidden=false;d.scrollTop=0;
-          message.textContent=original?'照合済みの原票に赤字を反映しました。':'台帳再現・確認用です。原票の注記や実費などは含みません。';
-          back.onclick=()=>{form.hidden=false;preview.hidden=true;message.textContent=instructions;d.scrollTop=0;};
-        } catch(error){message.textContent=error.message;d.scrollTop=0;}
-        finally{form.inert=false;}
-      };
+        } catch(error){
+          if(original){
+            paper=null;file.value='';
+            overlay.textContent='原票を選んで印刷へ';
+            const next=preview.querySelector('button.primary');
+            if(next)next.textContent=overlay.textContent;
+          }
+          message.textContent=error.message;d.scrollTop=0;
+        } finally{form.inert=preview.inert=false;}
+      }
     }catch(error){message.textContent=error.message;}
   };
   return open;
