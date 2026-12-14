@@ -33,4 +33,16 @@ async function refresh(){if(document.querySelector('[data-base-correction-pendin
   });
 }}document.documentElement.dataset.savedLedgerReady='true';}catch(error){if(sequence!==refreshNumber)return;document.querySelector('#error')?.replaceChildren(document.createTextNode(error.message));document.documentElement.dataset.savedLedgerReady='error';}}
 attachEntranceLinks(config.date);
+if (document.body.dataset.sharePageDate === config.date || document.body.dataset.shareView === 'daily') {
+  const styles = document.createElement('link');
+  styles.rel = 'stylesheet';
+  styles.href = new URL('./field-updates.css?v=20261203-cut-details-r1', import.meta.url).href;
+  document.head.append(styles);
+}
+if (document.body.dataset.sharePageDate === config.date && !document.body.dataset.shareView) {
+  // Optional and independent of ledger availability.
+  import('./report-times.mjs?v=20261203-cut-details-r1')
+    .then(({watchReportTimes}) => watchReportTimes(config))
+    .catch(() => {}); // A missing optional module must not block the ledger.
+}
 await refresh();addEventListener('pageshow',event=>{if(event.persisted)refresh();});addEventListener('focus',()=>refresh());
