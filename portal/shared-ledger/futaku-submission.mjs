@@ -289,9 +289,36 @@ function download(bytes, name) {
   const link=el('a');link.href=href;link.download=name;document.body.append(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(href),30000);
 }
+function desktopOrder(container,design) {
+  const node=document.querySelector('#shared-ledger-config');
+  if(!node || !/^[0-9]{4}$/.test(design))return;
+  let day;
+  try{day=JSON.parse(node.textContent).date;}catch{return;}
+  if(!/^[0-9]{6}$/.test(day))return;
+  const button=el('button','PCで最新の付託を開く');
+  button.type='button';button.className='button';
+  button.title='設定済みのPCで B'+design+' の受付原票を開きます';
+  const message=el('span');
+  message.setAttribute('role','status');
+  button.onclick=()=>{
+    const id=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');
+    const data=JSON.stringify({type:'open-received/v1',design,day,id});
+    const a=el('a');
+    a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
+    a.download='B'+design+'_付託確認_'+day+'_'+id+'.json';
+    document.body.append(a);
+    try{
+      a.click();
+      message.textContent='設定済みPCの「ダウンロード」に保存すると、いっぱつ写真で開きます。';
+    }finally{a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);}
+  };
+  container.append(button,message);
+  return button;
+}
 export function attachSubmissionButton(container, design, loadRows) {
+  const desktop=desktopOrder(container,design);
   if (checkedLayouts[design]) return mountCheckedSheet(container,design,loadRows);
-  if (!profiles[design]) return;
+  if (!profiles[design]) return desktop;
   const button=el('button','提出用付託PDFを作成');
   button.type='button';button.className='button';button.dataset.futakuSubmission='true';container.append(button);
   button.addEventListener('click',async ()=>{
