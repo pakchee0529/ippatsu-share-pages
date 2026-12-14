@@ -1,4 +1,5 @@
-import {creditText} from './credit-meter.mjs?v=261214';
+import {creditText} from './credit-meter.mjs?v=forest261214b';
+import {screenURL,workspace} from './workspace.mjs?v=forest261214b';
 import {surveyRequest} from './survey-create.mjs';
 import {numberedChoices,resolveChoice} from './choices.mjs';
 import {workingStatus} from './working.mjs';
@@ -35,10 +36,24 @@ viewport?.addEventListener("resize", fitChat);
 window.addEventListener("pageshow", fitChat);
 const endpoint="https://evmgsqdrojxppxknrzfk.supabase.co/functions/v1/ippatsu-assistant";
 let token=sessionStorage.getItem("ippatsu.chat.session")||"",history=[],busy=false;
-function mode(on){$("#test-mode").disabled=on;$("#test-mode").textContent=on?"テスト中・保存なし":"テストモード";}
-$("#test-mode").onclick=async()=>{try{mode((await api("test")).test);}catch(e){bubble(e.message);}};
-function show(){const active=!!token;$("#welcome").hidden=active;$("#thread").hidden=!active;$("#usage").hidden=!active;if(!active){$("#usage").open=false;$("#balance-label").textContent="API 集計中";}}
-function clear(){forget();resetInputMode();token="";history=[];sessionStorage.removeItem(conversationKey("lastReceipt"));sessionStorage.removeItem(conversationKey("history"));sessionStorage.removeItem("ippatsu.chat.session");sessionStorage.removeItem(conversationKey("pending"));$("#messages").replaceChildren();show();}
+let liveMode=false;
+const desk=workspace({pageDate,ask:openDayTool,allowed:()=>Boolean(token)&&liveMode,note:text=>bubble(text)});
+async function openDayTool(date,destination,label){
+  if(busy){bubble("処理中です。返事が届いたらもう一度選んでください。");return;}
+  busy=true;$("#compose button").disabled=true;
+  try{
+    const reply=await api("openDayTool",{date,destination});
+    mode(reply.test);
+    if(reply.links?.length===1&&!reply.test){desk.open(reply.links[0]);return;}
+    bubble(reply.message,false,[],null,reply.links);
+    history.push({role:"assistant",mode:"chat",content:reply.message,links:reply.links});
+    saveHistory();
+  }catch(e){bubble(e.message);}finally{busy=false;$("#compose button").disabled=false;}
+}
+function mode(on){liveMode=on===false;if(on)desk.clear();$("#test-mode").disabled=on;$("#test-mode").textContent=on?"テスト中・保存なし":"テストモード";}
+$("#test-mode").onclick=async()=>{if(desk.hasChanges()&&!confirm("作業中の画面を閉じてテストに切り替えますか？"))return;try{mode((await api("test")).test);}catch(e){bubble(e.message);}};
+function show(){const active=!!token;$("#welcome").hidden=active;$("#thread").hidden=!active;$("#usage").hidden=!active;if(!active){renderCredit(null);$("#usage").open=false;$("#balance-label").textContent="API 集計中";}}
+function clear(){desk.clear();liveMode=false;forget();resetInputMode();token="";history=[];sessionStorage.removeItem(conversationKey("lastReceipt"));sessionStorage.removeItem(conversationKey("history"));sessionStorage.removeItem("ippatsu.chat.session");sessionStorage.removeItem(conversationKey("pending"));$("#messages").replaceChildren();show();}
 async function api(action,data={}){
   let response;
   try{response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",...(token?{"x-ippatsu-session":token}:{})},body:JSON.stringify({action,...data}),cache:"no-store"});}
@@ -48,7 +63,7 @@ async function api(action,data={}){
   return result;
 }
 function bubble(text,mine=false,citations=[],sticker=null,links=[],poleCards=[]){const row=document.createElement("div");row.className=mine?"row mine":"row";
-  if(!mine){const img=document.createElement("img");img.src="ippatsu.webp";img.alt="いっぱつちゃん";row.append(img);}
+  if(!mine){const img=document.createElement("img");img.src="../assets/forest/guide.webp";img.alt="いっぱつちゃん";row.append(img);}
   const box=document.createElement("div");box.className="bubble";box.textContent=text;
   if(!mine && citations.length){
     box.replaceChildren();let offset=0;
@@ -78,6 +93,9 @@ function bubble(text,mine=false,citations=[],sticker=null,links=[],poleCards=[])
   if(typeof file==="string"){const art=document.createElement("img");art.src=file;art.alt="";art.className="sticker";box.append(art);}
   row.append(box);
   for(const item of links){
+    if(item?.url&&screenURL(item.url)){
+      const launch=document.createElement("button");launch.type="button";launch.className="tool-open";launch.textContent=item.label;launch.onclick=()=>desk.open(item);box.append(launch);continue;
+    }
     if(typeof item?.url!=="string" || !URL.canParse(item.url))continue;
     const url=new URL(item.url);
     const portal=url.origin===location.origin && url.pathname.startsWith("/ippatsu-share-pages/");
@@ -238,6 +256,22 @@ function confirmation(id,text,check=false){
   };
 }
 let balanceRequest=null, balanceTime=0;
+function renderCredit(r){
+  const display=creditText(r);
+  $("#balance-label").textContent=display.label;
+  $("#balance-date").textContent=display.asOf||"";
+  $("#balance-total").textContent=display.total||"API使用状況";
+  $("#balance-detail").textContent=display.detail;
+  $("#usage .track").hidden=!Number.isFinite(display.percent);
+  $("#usage .track span").style.transform="scaleX("+((display.percent||0)/100)+")";
+}
+$("#balance-reload").onclick=async()=>{
+  balanceTime=0;
+  $("#balance-reload").disabled=true;
+  try{await refreshBalance();}finally{$("#balance-reload").disabled=false;}
+};
+document.addEventListener("click",event=>{if(!$("#usage").contains(event.target))$("#usage").open=false;});
+document.addEventListener("keydown",event=>{if(event.key==="Escape")$("#usage").open=false;});
 async function refreshBalance(){
   if(!token || document.hidden || balanceRequest===token || Date.now()-balanceTime<300000)return;
   const session=token;
@@ -245,11 +279,9 @@ async function refreshBalance(){
   try{
     const r=await api("monthlyBalance");
     if(session!==token)return;
-    const display=creditText(r);
-    $("#balance-label").textContent=display.label;
-    $("#balance-detail").textContent=display.detail;
+    renderCredit(r);
     if(r.available&&!r.stale)balanceTime=Date.now();
-  }catch{if(session===token){const display=creditText(null);$("#balance-label").textContent=display.label;$("#balance-detail").textContent=display.detail;}}
+  }catch{if(session===token)renderCredit(null);}
   finally{if(balanceRequest===session)balanceRequest=null;}
 }
 $("#usage").addEventListener("toggle",()=>{if($("#usage").open)refreshBalance();});
@@ -303,6 +335,12 @@ async function send(text,action="chat",query=text){if(!text||busy)return;
     if(r.proposal){pending(r.proposal,r.message);confirmation(r.proposal,r.message);}else{
       const box=bubble(r.message,false,r.citations,r.sticker,r.links,r.poleCards);
       if(r.cancelReport)cancelButton(box,r.cancelReport);
+      if(r.shortcut==="tools")desk.openMenu();
+      if(r.shortcut==="sandbox_create"){
+        const button=document.createElement("button");button.textContent="砂場で続きを作る";button.type="button";
+        button.onclick=()=>{const input=$('#sandbox-tools [name="prompt"]');if(input.value&&!confirm("砂場の入力中の文を置き換えますか？"))return;setInputMode(false,true);input.value=text;input.focus();};
+        box.append(button);
+      }
 
     }
   }catch(e){bubble(e.message);}finally{busy=false;$("#compose button").disabled=false;chatWork.clear();$("#typing").hidden=true;}}
@@ -311,13 +349,19 @@ $("#compose").onsubmit=e=>{
   const field=$("#message"),text=field.value.trim();
   if(!text || busy)return;
   field.value="";
+  field.style.height="";
   send(text,searchMode?"poleSearch":"chat");
 };
+$("#message").addEventListener("input",({target})=>{
+  target.style.height="auto";
+  target.style.height=Math.min(120,Math.max(46,target.scrollHeight+2))+"px";
+});
 $("#message").onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)&&!e.isComposing){e.preventDefault();$("#compose").requestSubmit();}};
 $("#reset").onclick=async()=>{
   if(busy||$("#messages button:disabled")){bubble("処理中っす。応答が届いてから会話を切り替えてください。");return;}
-  if(!confirm("新しい会話にしますか？ 入力中の文と確認待ちの表示を消します。すでに受け付けた処理は受付履歴で確認できます。"))return;
+  if(!confirm("新しい会話にしますか？ 作業中の画面を閉じ、入力中の文と確認待ちの表示を消します。すでに受け付けた処理は受付履歴で確認できます。"))return;
   try{const r=await api("reset");token=r.token;rotate(token);sessionStorage.setItem("ippatsu.chat.session",token);}catch(e){bubble(e.message);return;}
+  desk.clear();liveMode=false;
   history=[];
   sessionStorage.removeItem(conversationKey("lastReceipt"));sessionStorage.removeItem(conversationKey("history"));
   sessionStorage.removeItem(conversationKey("pending"));
