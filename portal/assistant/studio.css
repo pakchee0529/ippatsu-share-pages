@@ -1,0 +1,170 @@
+/* Hallmark · app · field workbench. The current draft stays in sight while editing. */
+:root {--studio-mark:#fbd451;--studio-warn:#8a3c16;--studio-forest:#074939}
+#sandbox-tools {
+  color:var(--chat-ink);background:var(--chat-field);min-width:0;
+}
+#studio-bar,#studio-actions,#studio-file,.studio-heading,.review-buttons,
+#sandbox-tools .studio-start button,#studio-bar button,.studio-intro {
+  display:flex;align-items:center;gap:12px;
+}
+#studio-bar {
+  background:var(--chat-paper);padding:8px 16px;flex:none;border-bottom:1px solid var(--chat-rule);
+}
+#studio-bar>div {min-width:0;flex:1}
+#studio-title,#studio-state {display:block;line-height:1.4;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#studio-title {font-size:1.05rem}
+#studio-state {font-variant-numeric:tabular-nums;color:var(--chat-quiet);font-size:.78rem}
+#studio-bar svg,.studio-paths svg {
+  width:20px;height:20px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;flex:none;
+}
+#sandbox-tools button {min-height:44px;line-height:1.35}
+#studio-bar button {font-size:.91rem;gap:4px;padding:8px 12px}
+#sandbox-tools #studio-bar button:not(:disabled) {background:transparent;border-color:transparent}
+#sandbox-tools #studio-bar button:hover:not(:disabled) {border-color:var(--chat-rule);background:var(--chat-wash)}
+#sandbox-tools :is(.studio-primary,#studio-editor>form button:last-child):not(:disabled) {
+  background:var(--pine,var(--studio-forest));color:var(--chat-on);font-weight:700;border:1px solid var(--pine,var(--studio-forest));
+}
+#sandbox-tools :is(.studio-primary,#studio-editor>form button:last-child):hover:not(:disabled) {background:var(--chat-ink)}
+#sandbox-tools button:active:not(:disabled) {transform:translateY(1px);border-color:var(--chat-ink)}
+#sandbox-tools button:disabled {opacity:.68;cursor:not-allowed}
+#sandbox-tools :is(button,a,input,textarea):focus-visible {outline:3px solid var(--chat-focus);outline-offset:-3px}
+#studio-desk,#studio-editor,#studio-stage {min-height:0;min-width:0;display:flex;flex:1}
+#studio-editor,#studio-stage {flex-direction:column}
+#sandbox-conversation {padding:16px;overscroll-behavior:contain;scroll-padding-block:12px}
+#sandbox-conversation:has(.studio-start) {display:flex;flex-direction:column}
+.studio-start {width:min(100%,640px);margin:auto;flex:none;padding:8px}
+.studio-intro {gap:16px;margin-bottom:20px}
+.studio-intro img {object-fit:contain;flex:none}
+#sandbox-tools :is(.studio-intro,.studio-heading) h2 {text-wrap:balance;font-size:1.28rem;margin:0 0 .18em;line-height:1.45}
+#sandbox-tools .studio-intro p {color:var(--chat-quiet);font-size:.93rem;margin:0;text-wrap:pretty}
+.studio-paths {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#sandbox-tools .studio-paths button {
+  text-align:left;padding:20px 12px;gap:12px;border:1px solid var(--chat-rule);
+  background:var(--chat-paper);color:var(--chat-ink);
+}
+#sandbox-tools .studio-paths :is(button:hover,button:focus-visible) {background:var(--chat-wash);border-color:var(--chat-quiet)}
+.studio-paths svg {width:36px;height:36px;padding:8px;background:var(--chat-mine);border-radius:50%}
+.studio-paths button:first-child svg {background:var(--studio-mark)}
+.studio-paths button span {font-size:.82rem;color:var(--chat-quiet)}
+.studio-paths button strong {display:block;font-size:1rem;margin-bottom:.21rem;color:var(--chat-ink)}
+.studio-paths button::after {
+  content:"";margin:0 4px 0 auto;width:.45rem;height:.45rem;flex:none;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);
+}
+#sandbox-conversation .bubble {max-width:min(92%,34rem);padding:12px 12px}
+#sandbox-conversation .row:not(.mine) .bubble {background:var(--chat-paper);color:var(--chat-ink)}
+#sandbox-conversation .mine .bubble {background:var(--chat-mine);color:var(--chat-ink)}
+#sandbox-tools .bubble p {margin:.35rem 0}
+#sandbox-tools .bubble .suggestions {display:flex;flex-wrap:wrap;gap:4px;background:transparent;padding:8px 0 0;overflow:visible}
+#sandbox-tools .bubble .suggestions button {white-space:normal;font-size:.87rem;text-align:left}
+#sandbox-tools #studio-editor>form {flex:none;align-items:end;gap:8px;padding:12px;border-top:1px solid var(--chat-rule);background:var(--chat-paper)}
+#sandbox-tools #studio-editor>form textarea {
+  resize:none;min-height:46px;max-height:min(9rem,26dvh);font-size:16px;line-height:1.5;
+  background:var(--chat-on);color:var(--chat-ink);border:1px solid var(--chat-quiet);border-radius:12px;padding:12px;
+}
+#studio-editor>form button:last-child {min-height:46px;white-space:nowrap}
+#sandbox-tools #studio-file {justify-content:space-between;padding:4px 12px;background:var(--chat-mine)}
+#sandbox-tools #studio-file output {padding:0;min-width:0;max-height:3em;overflow:auto}
+#studio-file button {flex:none}
+#sandbox-tools #studio-editor>p:not(:empty),#studio-warning {
+  padding:8px 12px;background:var(--chat-wash);font-size:.875rem;border-top:1px solid var(--chat-rule);
+}
+#studio-warning {color:var(--studio-warn)}
+#studio-stage {background:var(--chat-paper)}
+#studio-paper {display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto;padding:8px;overscroll-behavior:contain}
+#studio-paper label,#studio-paper details {color:var(--chat-ink);font-size:.91rem;cursor:pointer;padding:8px 4px}
+#studio-paper input {width:18px;height:18px;vertical-align:middle;accent-color:var(--pine)}
+#studio-paper .draft-preview[open]:not(:modal) {margin:0;flex:1;min-height:10rem;background:transparent}
+#studio-paper .draft-preview:not(:modal) iframe {min-height:0;flex:1;background:var(--chat-on);border:1px solid var(--chat-rule);border-radius:8px}
+#studio-paper .draft-preview:not(:modal) button {font-size:.875rem;padding:8px 12px}
+#studio-actions {border-top:1px solid var(--chat-rule);flex:none;padding:12px;gap:8px}
+#studio-actions button {padding:8px 12px;font-size:.92rem}
+#studio-actions #studio-share {margin-left:auto}
+#sandbox-tools :is(#studio-shelf,#studio-review) {
+  width:min(94vw,490px);max-width:none;max-height:min(90dvh,680px);
+  color:var(--chat-ink);background:var(--chat-paper);padding:20px;
+  border:1px solid var(--chat-rule);border-radius:16px;overscroll-behavior:contain;
+}
+#studio-shelf[open] {display:flex;flex-direction:column;gap:12px}
+#sandbox-tools dialog::backdrop {background:var(--chat-shade)}
+.studio-heading {justify-content:space-between}
+#shelf-tabs,#studio-views {display:flex;gap:0;border-bottom:1px solid var(--chat-rule);flex:none}
+#sandbox-tools :is(#shelf-tabs,#studio-views) button {
+  flex:1;border:0;border-radius:0;border-bottom:3px solid transparent;
+  font-size:.96rem;color:var(--chat-quiet);background:transparent;
+}
+#sandbox-tools :is(#shelf-tabs,#studio-views) button[aria-pressed=true] {
+  font-weight:700;color:var(--chat-ink);border-bottom-color:var(--pine,var(--studio-forest));background:var(--chat-mine);
+}
+#studio-shelf input {width:100%;min-height:44px;padding:8px;border:1px solid var(--chat-quiet);border-radius:8px}
+#sandbox-tools #shelf-status {font-variant-numeric:tabular-nums;font-size:.84rem;color:var(--chat-quiet);margin:0;padding:0}
+#shelf-items {min-height:0;overflow:auto;overscroll-behavior:contain}
+#shelf-items>div {display:flex;gap:8px;align-items:center;padding:12px 0;border-top:1px solid var(--chat-rule)}
+#shelf-items strong {min-width:0;flex:1;overflow-wrap:anywhere}
+#shelf-items small {display:block;color:var(--chat-quiet);font-weight:400}
+#sandbox-tools #shelf-items :is(button,a) {padding:12px;min-height:44px}
+#review-title {display:block;overflow-wrap:anywhere;margin:16px 0 8px}
+.review-buttons {justify-content:flex-end}
+@media (min-width:740px) {
+  html:root body:has(#welcome):has(#sandbox-tools.has-draft:not([hidden])) main {max-width:1120px}
+  #studio-views {display:none}
+  .has-draft #studio-editor {flex:0 0 43%;border-right:1px solid var(--chat-rule)}
+}
+@media (max-width:739px) {
+  #sandbox-tools.is-preview #studio-editor,
+  #sandbox-tools:not(.is-preview) #studio-stage {display:none}
+}
+@media (max-width:620px) {
+  #sandbox-conversation {padding:12px}
+  #studio-bar {gap:4px;padding:4px 8px}
+  #studio-bar button {font-size:.84rem;gap:4px;padding:8px}
+  #studio-title {font-size:.96rem}
+  #studio-state {font-size:.72rem}
+  .studio-start {padding:4px 4px}
+  .studio-intro {gap:12px;margin:0 4px 16px}
+  .studio-intro img {width:64px;height:72px}
+  #sandbox-tools .studio-intro h2 {font-size:1.1rem}
+  #sandbox-tools .studio-intro p {font-size:.82rem}
+  .studio-paths {grid-template-columns:minmax(0,1fr);gap:8px}
+  #sandbox-tools .studio-paths button {padding:12px 12px}
+  #sandbox-tools #studio-editor>form {padding:8px 4px;gap:4px}
+  #studio-editor>form button:last-child {padding-inline:8px}
+  #studio-actions {padding:8px}
+  #studio-actions button {font-size:.87rem;padding:8px 8px}
+  #sandbox-tools #studio-shelf {padding:12px}
+}
+@media (max-width:360px) {
+  #studio-bar svg {display:none}
+  .studio-start {padding:0}
+  #studio-actions button {font-size:.81rem;padding-inline:8px}
+}
+@media (max-height:620px) {
+  .studio-intro img {width:46px;height:55px}
+  #sandbox-tools .studio-paths button {padding-block:8px}
+}
+@media (max-height:440px) {
+  #studio-bar {padding-block:0}
+  #studio-bar #studio-state {display:none}
+  #thread:has(#sandbox-tools:not([hidden])) .input-modes {padding-block:0}
+  #sandbox-tools #studio-editor>form {padding-block:4px}
+  #studio-paper .draft-preview[open]:not(:modal) {min-height:7rem}
+}
+#studio-stage .draft-preview iframe {width:100%;max-width:100%;min-width:0}
+#studio-stage .draft-preview {min-width:0}
+#studio-stage .draft-preview:modal {background:var(--chat-paper)}
+#shelf-items>div>button {flex:none}
+#sandbox-tools .studio-notice {margin:0 0 4px;padding:8px 12px;color:var(--studio-warn);background:var(--chat-wash);font-size:.9rem}
+#studio-stage #studio-paper .preview-tools {display:flex;justify-content:space-between;align-items:center;gap:8px}
+.preview-tools span {color:var(--chat-quiet);font-size:.81rem;line-height:1.4;overflow-wrap:anywhere}
+#studio-paper .preview-tools button {flex:none}
+#sandbox-tools #studio-editor>form .attach {flex:none}
+@media (max-width:360px) {
+  #studio-actions {gap:4px}
+  #studio-actions button {padding:8px 4px}
+}
+@media (max-height:585px) and (max-width:620px) {
+  #sandbox-tools .studio-intro {margin-bottom:8px}
+  #sandbox-tools .studio-intro p {display:none}
+  #sandbox-tools .studio-paths button {padding-block:8px}
+  #sandbox-tools .studio-paths {gap:4px}
+  #sandbox-tools .studio-paths strong {margin-bottom:0}
+}

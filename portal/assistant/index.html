@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=contain,interactive-widget=resizes-content"><meta name="theme-color" content="#074939"><meta name="description" content="いっぱつちゃんとの会話で、施工予定の確認・編集と完了報告ができます。"><title>いっぱつちゃん｜現場共有ポータル</title><link rel="icon" href="../assets/forest/guide.webp"><link rel="stylesheet" href="chat.css?v=field261213"><link rel="stylesheet" href="../account/style.css"><link rel="stylesheet" href="credit-meter.css?v=forest261214b"></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=contain,interactive-widget=resizes-content"><meta name="theme-color" content="#074939"><meta name="description" content="いっぱつちゃんとの会話で、施工予定の確認・編集と完了報告ができます。"><title>いっぱつちゃん｜現場共有ポータル</title><link rel="icon" href="../assets/forest/guide.webp"><link rel="stylesheet" href="chat.css?v=field261213"><link rel="stylesheet" href="../account/style.css"><link rel="stylesheet" href="credit-meter.css?v=forest261214b"><link rel="stylesheet" href="studio.css?v=261214a"></head>
 <body><main>
 <header><a class="back" href="../" aria-label="共有ポータルへ戻る">‹</a><img src="../assets/forest/guide.webp" alt="" width="46" height="46"><div><h1>いっぱつちゃん</h1><p>現場共有ポータル</p></div><details id="usage" hidden>
 <summary><span id="balance-label">API 集計中</span><span class="track" hidden><span></span></span><small id="balance-date"></small></summary>
@@ -14,7 +14,59 @@
 <p id="pole-notice" role="status" hidden></p>
 <div id="chat-tools" class="suggestions"><button id="tools" type="button" aria-haspopup="dialog">ポータル操作</button><button id="resume-tool" type="button" hidden>作業に戻る</button><button data-chat>今日の施工予定は？</button><button data-chat>予定を追加したい</button><button data-chat>完了報告したい</button><button id="recent" type="button">受付履歴</button><button id="test-mode" type="button">テストモード</button><button id="reset" type="button">新しい会話</button></div>
 <div id="pole-tools" class="suggestions" hidden><button id="pole-geo" type="button">現在地の周辺200m</button><label><input id="pole-links-only" type="checkbox">地図リンクだけ表示</label></div>
-<section id="sandbox-tools" hidden aria-label="砂場の会話"><div id="sandbox-conversation" role="log" aria-live="polite"></div><p role="status"></p><output></output><form><button type="button" class="attach" id="sandbox-camera" aria-label="カメラで撮影"><img src="camera.png" alt="" width="29" height="29">撮影</button><label class="attach" title="画像・PDF・テキスト・CSV"><img src="upload.png" alt="" width="29" height="29">ファイル<input aria-label="ファイルを選択" type="file" name="sketch" accept="image/*,.pdf,.txt,.csv,.md"></label><textarea name="prompt" rows="1" maxlength="1800" aria-label="砂場へのメッセージ" placeholder="作りたいものを相談"></textarea><button>送信</button></form><div class="suggestions" aria-label="砂場の入力候補"><button type="button" id="entrance-shortcut">進入路を登録</button><button type="button" id="survey-shortcut">現調リストを作る</button><button type="button" id="sandbox-new-chat">新しい会話</button></div></section>
+<section id="sandbox-tools" hidden aria-label="砂場の会話">
+  <div id="studio-bar">
+    <div><strong id="studio-title">砂場</strong><span id="studio-state"></span></div>
+    <button type="button" id="studio-list" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7l2 3h9v11H3zM4 6V4h6l2 2h7v3"/></svg>作業一覧</button>
+    <button type="button" id="sandbox-new-chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>新しい会話</button>
+  </div>
+  <div id="studio-warning" role="alert" hidden></div>
+  <div id="studio-views" role="group" aria-label="作業の表示" hidden>
+    <button type="button" aria-pressed="true" aria-controls="studio-editor">会話で修正</button>
+    <button type="button" aria-pressed="false" aria-controls="studio-stage">プレビュー</button>
+  </div>
+  <div id="studio-desk">
+    <div id="studio-editor">
+      <div id="sandbox-conversation" role="log" aria-live="polite"></div>
+      <p role="status"></p>
+      <div id="studio-file" hidden><output></output><button type="button" aria-label="添付を外す">外す</button></div>
+      <form><button type="button" class="attach" id="sandbox-camera" aria-label="カメラで撮影"><img src="camera.png" alt="" width="29" height="29">撮影</button><label class="attach" title="画像・PDF・テキスト・CSV"><img src="upload.png" alt="" width="29" height="29">ファイル<input aria-label="ファイルを選択" type="file" name="sketch" accept="image/*,.pdf,.txt,.csv,.md"></label><textarea name="prompt" rows="1" maxlength="1800" aria-label="砂場へのメッセージ" placeholder="作りたいものを相談"></textarea><button>送信</button></form>
+    </div>
+    <div id="studio-stage" hidden>
+      <div id="studio-paper"></div>
+      <div id="studio-actions">
+        <button type="button" id="studio-edit">修正する</button>
+        <button type="button" id="studio-undo" hidden>元に戻す</button>
+        <button type="button" id="studio-share" class="studio-primary">掲載の確認</button>
+      </div>
+    </div>
+  </div>
+  <template id="studio-start">
+    <div class="studio-start">
+      <div class="studio-intro">
+        <img src="../assets/forest/guide.webp" width="88" height="96" alt="">
+        <div><h2>何を作りましょう？</h2><p>ここで試して、できたらみんなに共有できます。</p></div>
+      </div>
+      <div class="studio-paths">
+        <button type="button" id="studio-free"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5H4v16h16v-9M9 15l1-4 9-9 3 3-9 9zM16 5l3 3"/></svg><span><strong>自由に作る</strong>相談しながら道具やページを作成</span></button>
+        <button type="button" id="survey-shortcut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5H4v16h16V5h-4M8 3h8v4H8zM8 14l3 3 5-6"/></svg><span><strong>現調リストを作る</strong>径間名・管理番号・写真から</span></button>
+        <button type="button" id="entrance-shortcut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg><span><strong>進入路を登録</strong>現場を探して写真に矢印を追加</span></button>
+        <button type="button" id="studio-existing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h12l4 4v14H4zM15 3v5h5M8 12h8M8 16h6"/></svg><span><strong>掲載ページを編集</strong>一覧から選んで直す</span></button>
+      </div>
+    </div>
+  </template>
+  <dialog id="studio-shelf" aria-labelledby="shelf-title">
+    <div class="studio-heading"><h2 id="shelf-title">作業一覧</h2><button type="button" data-dismiss>閉じる</button></div>
+    <div id="shelf-tabs" role="group" aria-label="一覧の種類"><button type="button" aria-pressed="true">下書き</button><button type="button" aria-pressed="false">掲載中</button></div>
+    <input type="search" aria-label="名前で絞り込む" placeholder="名前で絞り込む">
+    <p id="shelf-status" role="status"></p><div id="shelf-items"></div>
+  </dialog>
+  <dialog id="studio-review" aria-labelledby="review-heading">
+    <div class="studio-heading"><h2 id="review-heading">掲載の確認</h2></div>
+    <strong id="review-title"></strong><p id="review-detail"></p>
+    <div class="review-buttons"><button type="button" data-dismiss autofocus>戻る</button><button type="button" class="studio-primary" id="studio-confirm">掲載する</button></div>
+  </dialog>
+</section>
 <div class="input-modes" role="group" aria-label="入力モード"><button id="chat-mode" type="button" aria-pressed="true">通常チャット</button><button id="pole-mode" type="button" aria-pressed="false">電柱検索</button><button id="sandbox-mode" type="button" aria-pressed="false">砂場</button></div></section>
 <noscript>チャットを使うにはJavaScriptを有効にしてください。</noscript></main>
 <dialog id="tool-menu" aria-labelledby="menu-heading">
@@ -26,4 +78,4 @@
 <div class="tool-bar"><button id="tool-return" type="button" autofocus>会話に戻る</button><h2 id="tool-title"></h2><a id="tool-tab" target="_blank" rel="noopener noreferrer">別で開く</a></div>
 <p id="tool-hint" role="status"></p>
 </dialog>
-<script type="module" src="chat.mjs?v=forest261214b"></script><script type="module" src="sandbox-tools.mjs?v=astra261214"></script></body></html>
+<script type="module" src="chat.mjs?v=studio261214a"></script><script type="module" src="sandbox-tools.mjs?v=studio261214a"></script></body></html>

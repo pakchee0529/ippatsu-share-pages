@@ -53,7 +53,7 @@ async function openDayTool(date,destination,label){
 function mode(on){liveMode=on===false;if(on)desk.clear();$("#test-mode").disabled=on;$("#test-mode").textContent=on?"テスト中・保存なし":"テストモード";}
 $("#test-mode").onclick=async()=>{if(desk.hasChanges()&&!confirm("作業中の画面を閉じてテストに切り替えますか？"))return;try{mode((await api("test")).test);}catch(e){bubble(e.message);}};
 function show(){const active=!!token;$("#welcome").hidden=active;$("#thread").hidden=!active;$("#usage").hidden=!active;if(!active){renderCredit(null);$("#usage").open=false;$("#balance-label").textContent="API 集計中";}}
-function clear(){desk.clear();liveMode=false;forget();resetInputMode();token="";history=[];sessionStorage.removeItem(conversationKey("lastReceipt"));sessionStorage.removeItem(conversationKey("history"));sessionStorage.removeItem("ippatsu.chat.session");sessionStorage.removeItem(conversationKey("pending"));$("#messages").replaceChildren();show();}
+function clear(){window.dispatchEvent(new Event("studio-lock"));desk.clear();liveMode=false;forget();resetInputMode();token="";history=[];sessionStorage.removeItem(conversationKey("lastReceipt"));sessionStorage.removeItem(conversationKey("history"));sessionStorage.removeItem("ippatsu.chat.session");sessionStorage.removeItem(conversationKey("pending"));$("#messages").replaceChildren();show();}
 async function api(action,data={}){
   let response;
   try{response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",...(token?{"x-ippatsu-session":token}:{})},body:JSON.stringify({action,...data}),cache:"no-store"});}
@@ -299,7 +299,7 @@ function start(){show();if(!token)return;balanceTime=0;refreshBalance();api("mod
   try{const p=JSON.parse(sessionStorage.getItem(conversationKey("pending")));if(p)confirmation(p.id,p.text,true);}catch{}}
 $("#account-entry").onclick=()=>openAccount(()=>location.reload());
 $("#login").onsubmit=async e=>{e.preventDefault();const b=$("#login button");b.disabled=true;$("#notice").textContent="";
-  try{const r=await api("login",{pin:$("#pin").value});token=r.token;sessionStorage.setItem("ippatsu.chat.session",token);$("#pin").value="";start();if(new URLSearchParams(location.search).get("create")==="survey"){setInputMode(false,true);window.dispatchEvent(new Event("survey-unlocked"));}}
+  try{const r=await api("login",{pin:$("#pin").value});token=r.token;sessionStorage.setItem("ippatsu.chat.session",token);$("#pin").value="";start();if(new URLSearchParams(location.search).get("create")==="survey"){setInputMode(false,true);}window.dispatchEvent(new Event("survey-unlocked"));}
   catch(e){$("#notice").textContent=e.message;}finally{b.disabled=false;}};
 $("#lock").onclick=async()=>{try{await api("logout");}finally{clear();}};
 const chatWork=workingStatus(document.querySelector('#typing'));
@@ -360,7 +360,7 @@ $("#message").onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)&&!e.isCom
 $("#reset").onclick=async()=>{
   if(busy||$("#messages button:disabled")){bubble("処理中っす。応答が届いてから会話を切り替えてください。");return;}
   if(!confirm("新しい会話にしますか？ 作業中の画面を閉じ、入力中の文と確認待ちの表示を消します。すでに受け付けた処理は受付履歴で確認できます。"))return;
-  try{const r=await api("reset");token=r.token;rotate(token);sessionStorage.setItem("ippatsu.chat.session",token);}catch(e){bubble(e.message);return;}
+  try{const r=await api("reset");token=r.token;rotate(token);sessionStorage.setItem("ippatsu.chat.session",token);window.dispatchEvent(new Event("studio-rotate"));}catch(e){bubble(e.message);return;}
   desk.clear();liveMode=false;
   history=[];
   sessionStorage.removeItem(conversationKey("lastReceipt"));sessionStorage.removeItem(conversationKey("history"));
