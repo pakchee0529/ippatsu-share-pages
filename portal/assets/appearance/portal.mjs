@@ -167,6 +167,18 @@ function navigation() {
     tabs.append(link('日別の共有',day,mode==='day'),link('日次離隔表',daily,mode==='daily'))
   } else return
   if (mode==='day') {
+    // Keep the generated, versioned case links intact. Only move the existing group on screen.
+    const screen = matchMedia('screen')
+    for (const footer of document.querySelectorAll('article.card .note-panel > .photo-ledger-input-footer')) {
+      const panel = footer.parentElement
+      const actions = panel.closest('article.card').querySelector('.card-actions')
+      if (!actions || footer.querySelectorAll('a[href]').length!==2) continue
+      const marker = document.createComment('case actions')
+      footer.before(marker)
+      const place = () => screen.matches ? actions.before(footer) : marker.after(footer)
+      screen.addEventListener('change',place)
+      place()
+    }
     line.firstChild.replaceWith(stamp)
     bar.append(line,tabs)
   } else bar.append(line,stamp,tabs)
@@ -208,7 +220,7 @@ function navigation() {
 }
 const style = el('link')
 style.rel = 'stylesheet'
-style.href = new URL('./portal.css?v=261215a', import.meta.url).href
+style.href = new URL('./portal.css?v=261215b', import.meta.url).href
 style.onload = () => {
   show(chosen)
   const panel = find('#portal-menu-panel')
