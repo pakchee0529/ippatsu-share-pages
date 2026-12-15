@@ -104,3 +104,4 @@
     card.classList.add('forest-day');
   }
 })();
+if (document.querySelector('.portal-header')) import('./appearance/portal.mjs?v=261215a').catch(() => {});
