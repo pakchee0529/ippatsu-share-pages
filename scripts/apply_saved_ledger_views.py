@@ -11,8 +11,8 @@ CODES=['E10','E20','E30','E40','E50','E60','N10','N20','N30','N40','N50','N60','
 ASSET_VERSION='20261203-cut-details-r1'
 # The input guard was released separately from the daily views. Keep each
 # asset pinned, including the version in transitive imports and the offline shell.
-INPUT_VERSION = '20261211-guard-actual-r1'
-INPUT_MODULES = frozenset({'input-bootstrap.mjs', 'input.mjs', 'guard-actual.mjs'})
+INPUT_VERSION = '20261215-construction-r1'
+INPUT_MODULES = frozenset({'input-bootstrap.mjs', 'input.mjs', 'guard-actual.mjs', 'construction-fields.mjs', 'construction-fields.css'})
 
 
 def _check_asset_version(ref):

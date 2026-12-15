@@ -2,7 +2,7 @@
   "name": "Share Portal",
   "short_name": "Share Portal",
   "start_url": "../index.html",
-  "scope": "../",
+  "scope": "../../",
   "display": "standalone",
   "background_color": "#fff7fb",
   "theme_color": "#f7b7c8",
