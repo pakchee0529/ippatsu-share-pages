@@ -64,10 +64,14 @@
   // Other tabs can pick a new look while a page is open. Exchange only an
   // invalidation signal; a preview is never persisted or sent to other tabs.
   let channel
-  try {
-    channel = new BroadcastChannel(key)
-    channel.onmessage = refresh
-  } catch { /* visibilitychange and pageshow also read the saved choice. */ }
+  function listen() {
+    if (channel) return
+    try {
+      channel = new BroadcastChannel(key)
+      channel.onmessage = refresh
+    } catch { /* visibilitychange and pageshow also read the saved choice. */ }
+  }
+  listen()
   window.ippatsuLook = {
     themes,
     preview(id) {
@@ -87,10 +91,18 @@
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh() })
   addEventListener('pagehide', e => {
+    // A message to a frozen page evicts it from the back/forward cache.
+    // Release the subscription until pageshow can read the saved choice again.
+    channel?.close()
+    channel = undefined
     if (e.persisted && !previewing) {
       ++version
       root.setAttribute('data-look-pending', '')
     }
   })
-  addEventListener('pageshow', e => { if (e.persisted) start() })
+  addEventListener('pageshow', e => {
+    if (!e.persisted) return
+    listen()
+    start()
+  })
 })()

@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm'
 
 const source = readFileSync(new URL('../portal/assets/appearance/first-paint.js', import.meta.url), 'utf8')
 const settle = () => new Promise(resolve => setImmediate(resolve))
-function reader() {
+function reader(BroadcastChannel) {
   const reads = [], events = {}, seen = []
   const root = {
     dataset: { set look(value) { seen.push(value) }, get look() { return seen.at(-1) } },
@@ -28,7 +28,7 @@ function reader() {
     return request
   }
   runInNewContext(source, {
-    window, indexedDB: {open}, document: {documentElement: root, addEventListener: on},
+    window, BroadcastChannel, indexedDB: {open}, document: {documentElement: root, addEventListener: on},
     addEventListener: on, setTimeout(fn) { events.timeout = fn }, clearTimeout() {},
   })
   return {api: window.ippatsuLook, root, events, reads, seen}
@@ -72,4 +72,23 @@ test('unknown preferences and a stalled database release the page', async () => 
   hung.api.finish('waves')
   await hung.reads[0]('forest')
   assert.equal(hung.root.dataset.look, 'waves')
+})
+
+test('suspend cross-tab notifications while frozen and resubscribe once on return', async () => {
+  let active = 0
+  class Channel {
+    constructor() { active++ }
+    close() { active-- }
+  }
+  const {events, reads, root} = reader(Channel)
+  await reads[0]('forest')
+  assert.equal(active, 1)
+  events.pagehide({persisted:true})
+  assert.equal(active, 0)
+  assert.equal(root.pending, true)
+  events.pageshow({persisted:true})
+  assert.equal(active, 1)
+  await reads[1]('night')
+  assert.equal(root.pending, false)
+  assert.equal(root.dataset.look, 'night')
 })
