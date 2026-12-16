@@ -1,0 +1,207 @@
+/* The same 12 palettes as TOP. Only screen shells opt in, never printed forms. */
+@import url("./portal.css?v=261216a") screen;
+
+@media screen {
+  html:root[data-look][data-look-page] {
+    --bg:var(--look-canvas); --surface:var(--look-paper); --card:var(--look-paper);
+    --sheet:var(--look-paper); --paper:var(--look-paper); --white:var(--look-paper);
+    --ink:var(--look-ink); --text:var(--look-ink); --muted:var(--look-ink); --text-muted:var(--look-ink);
+    --border:var(--look-rule); --line:var(--look-rule); --rule:var(--look-rule); --paper-line:var(--look-rule);
+    --green:var(--look-signal); --green-light:var(--look-wash); --green-mid:var(--look-signal);
+    --accent:var(--look-signal); --accent2:var(--look-signal); --accent-dark:var(--look-signal);
+    --focus:var(--look-signal); --soft:var(--look-wash); --pool:var(--look-wash); --tint:var(--look-wash);
+    --flag:var(--look-signal); --danger:var(--navy-danger,#922433);
+    --memo-ink:var(--look-ink); --memo-muted:var(--look-ink); --memo-accent:var(--look-signal);
+    --memo-focus:var(--look-signal); --memo-sheet:var(--look-paper); --memo-inset:var(--look-wash); --memo-rule:var(--look-rule);
+    --index-ink:var(--look-ink); --index-paper:var(--look-canvas); --index-sheet:var(--look-paper);
+    --index-muted:var(--look-ink); --index-rule:var(--look-rule); --index-accent:var(--look-signal);
+    --index-accent-wash:var(--look-wash); --index-focus:var(--look-signal);
+    --chat-paper:var(--look-paper); --chat-field:var(--look-paper); --chat-wash:var(--look-wash);
+    --chat-ink:var(--look-ink); --chat-quiet:var(--look-ink); --chat-muted:var(--look-ink);
+    --chat-rule:var(--look-rule); --chat-mine:var(--look-selected); --mine:var(--look-selected);
+    --chat-focus:var(--look-signal); --chat-on:var(--look-paper);
+    --sat:#124a95; --sun:#9e2126; --holiday:var(--sun);
+    --cat-company:#164ca6; --cat-company-bg:#e0ecff; --cat-absent:#125a36; --cat-absent-bg:#d6f5e5;
+    --cat-trip:#643899; --cat-trip-bg:#f1e7ff; --cat-holiday:#93212a; --cat-holiday-bg:#ffe6e4;
+    --cat-other:#005d61; --cat-other-bg:#d1f6f5;
+
+    &::before { content:"";position:fixed;inset:0;z-index:-1;pointer-events:none; }
+    &:is([data-look=dark],[data-look=night],[data-look=survey],[data-look=tram]) {
+      --sat:#b5d9ff; --sun:#ffc6bf;
+      --cat-company:#cae7ff; --cat-company-bg:#163960; --cat-absent:#aef3cc; --cat-absent-bg:#134332;
+      --cat-trip:#eddaff; --cat-trip-bg:#482e62; --cat-holiday:#ffd4cf; --cat-holiday-bg:#632637;
+      --cat-other:#aff4ee; --cat-other-bg:#124346;
+    }
+    &:not([data-look=forest],[data-look-page=assistant]) {
+      & body :is(.portal-page-header h1,header h1,#welcome h2,main.wrap>h1,.castle+h1) {
+        color:var(--look-ink)!important; -webkit-text-stroke:0!important; filter:none!important;
+        font-family:var(--look-title,"Yu Gothic UI",Meiryo,sans-serif)!important; font-weight:700;
+      }
+      & body :is(header h1,.portal-page-header h1)::after { background-image:none; display:none; }
+    }
+    & body :is(.portal-menu-btn,.portal-menu-panel,.portal-menu-item,.portal-page-header,.account-sheet,.claim-sheet) {
+      color:var(--look-ink)!important; background:var(--look-paper)!important; border-color:var(--look-rule)!important;
+    }
+    & body .portal-menu-item:is(.is-current,:focus-visible,:hover) {
+      background:var(--look-selected)!important; color:var(--look-ink)!important;
+    }
+    & body :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=image],[type=submit],[type=button]),textarea,select) {
+      background-color:var(--look-paper); color:var(--look-ink); border-color:var(--look-rule); caret-color:var(--look-ink);
+    }
+    & :is(input,textarea)::placeholder { color:var(--look-ink); opacity:.8 }
+    & :is(button,a,input,textarea,select,summary):focus-visible {outline:3px solid var(--look-signal);outline-offset:2px}
+  }
+
+  /* Monthly grid, list and both layers of dialogs share the same tokens.
+     Weekends and event types retain their distinct meanings in dark palettes. */
+  html:root[data-look][data-look-page=calendar] {
+    & body :is(header,.tab-bar,.view-panel.active,.calendar-wrap,.modal,.admin-modal,.list-item,.month-nav button,
+               .manage-tools .btn-tool,.form-group input:focus,.form-group select:focus,.form-group textarea:focus) {
+      color:var(--look-ink)!important;background:var(--look-paper)!important;border-color:var(--look-rule)!important;
+    }
+    & body :is(.storage-mode-banner,.weekday-header,.list-month-title,.btn-cancel,.modal-close,.day-cell.empty,.more-count) {
+      color:var(--look-ink);background:var(--look-wash);border-color:var(--look-rule)
+    }
+    & .storage-mode-banner .storage-hint,& .tab-bar .tab,& .legend-item {color:var(--look-ink)}
+    & body .tab-bar .tab.active {color:var(--look-signal);border-bottom-color:var(--look-signal)}
+    & .calendar-grid {background:var(--look-rule);border-color:var(--look-rule)}
+    & body .calendar-grid .day-cell:not(.empty) {
+      background:var(--look-paper);color:var(--look-ink);border-color:var(--look-rule);
+    }
+    & body .calendar-grid .day-cell:not(.empty):hover,& .month-nav button:hover {
+      color:var(--look-ink)!important;background:var(--look-wash)!important
+    }
+    & body .calendar-grid .day-cell.today:not(.empty) {
+      background:var(--look-selected);box-shadow:inset 0 0 0 2px var(--look-signal)
+    }
+    & body :is(.fab,.modal-add-btn,.btn-green,.day-event-count),
+    & body .calendar-grid .day-cell.today .day-num {
+      background:var(--look-signal)!important;color:var(--look-paper)!important;border-color:var(--look-signal)
+    }
+    & :is(.day-cell.saturday .day-num,.weekday-header span:nth-child(7)) {color:var(--sat)}
+    & :is(.day-cell.sunday .day-num,.day-cell.holiday .day-num,.weekday-header span:first-child) {color:var(--sun)}
+    & .event-manage-item div[style*="color:#888"] {color:inherit!important}
+    & .manage-tools .btn-tool.btn-tool-warn {color:var(--danger)!important}
+  }
+
+  html:root[data-look]:is([data-look-page=cases],[data-look-page=archive]) {
+    & :is(.case-toolbar,.card,.case-card,.case-row,.case-list,.detail-card,.case-row-main,.survey-search-panel,
+          .status-navigation,.jurisdiction-navigation,.action-panel,.date-card,.snapshot,.ledger-view,
+          .note-panel,.detail-section,.case-header,.top-bar,header,#filters,.scroll,.view-nav,
+          .case-detail,.filter-empty,.empty-note,.map-section,.map-shell,.card-head,.status-tile) {
+      background:var(--look-paper);color:var(--look-ink);border-color:var(--look-rule);box-shadow:none;
+    }
+    & :is(.lead,.status-section>h2,.report-disclaimer,.live-cases-status,.action-note,.survey-visible-count-row,
+           #message,#scope-notice,.disclaimer-note,.archive-section-heading,.view-title,.footer-note,.notice) {
+      color:var(--look-ink);background-color:var(--look-paper);border-color:var(--look-rule);
+    }
+    & :is(.item-mgmt,.case-management-no,.card-title,.case-meta,.case-title,.case-row-meta,.meta,.muted,.photo-help,
+          .kind,.photo-date,.branch-photo-count,.saved-ledger-status,.instr-cut-caption,.case-note,.case-count) {
+      color:var(--look-ink);
+    }
+    & :is(.card,.case-row,.case-card,.detail-card,.ledger-view,.date-card) a:not(.btn,.button,.portal-nav-button,.leaflet-control-attribution a) {color:var(--look-signal)}
+    & :is(.status-navigation,.jurisdiction-navigation) a,
+    & :is(.btn,.button,#filters button,.back-link,.view-nav>a,.portal-nav-button,#older):not(:disabled,[aria-disabled=true]) {
+      background:var(--look-wash);color:var(--look-ink);border-color:var(--look-rule);
+    }
+    & :is(.status-navigation,.jurisdiction-navigation) a[aria-current=page],
+    & :is(.btn-primary,.btn[aria-expanded=true],#filters button[type=submit],.button:not(.secondary)) {
+      background:var(--look-signal);color:var(--look-paper);border-color:var(--look-signal)
+    }
+    & body .case-toolbar .case-total {background:var(--look-wash)!important;color:var(--look-ink)!important}
+    & body :is(.case-total span,.case-total strong,.status-tile strong,.photo-item .photo-number,.photo-item .photo-claim) {
+      color:var(--look-ink)!important
+    }
+    & body nav.portal-page-nav a {
+      color:var(--look-ink);background:var(--look-wash);border-color:var(--look-rule)
+    }
+    & body nav.portal-page-nav a:is(.is-current,:hover,:focus-visible) {
+      color:var(--look-paper);background:var(--look-signal)
+    }
+    & body #final-ledger-forms a {color:var(--look-signal)}
+    & body #filters :is(button[type=submit],#date-open) {
+      color:var(--look-paper)!important;background:var(--look-signal)!important
+    }
+    & .btn.btn-danger {color:var(--look-paper);background:var(--danger)}
+    & :is(.detail-card,.ledger-view,.note-panel,.snapshot,.scroll,.case-detail) :is(table,td),
+    & :is(.photo-item,.photo-pair) {background:var(--look-paper);color:var(--look-ink);border-color:var(--look-rule)}
+    & :is(.detail-card,.ledger-view,.note-panel,.snapshot,.scroll,.case-detail) :is(th,.total,.instr-cut-total>td),
+    & :is(.snapshot-meta,.case-status-pill,.photo-item.added) {background:var(--look-wash);color:var(--look-ink);border-color:var(--look-rule)}
+  }
+
+  html:root[data-look][data-look-page=assistant] {
+    & body main, & :is(#welcome,#compose,#chat-tools,#tool-menu,#tool-sheet,#studio-desk,#studio-stage,#studio-shelf,#studio-review,#sandbox-tools,#pole-tools,#tools) {
+      background:var(--look-paper);color:var(--look-ink);border-color:var(--look-rule)
+    }
+    & body main>header,& .tool-bar {background:var(--look-ink)!important;color:var(--look-paper)!important}
+    & body main>header :is(h1,p,summary,.back,#balance-label),& body main>header div h1,& .tool-bar a {
+      color:var(--look-paper)!important; background:transparent!important
+    }
+    & body #usage aside,& body #usage aside :is(p,small,#balance-detail,#balance-date) {
+      background:var(--look-paper)!important;color:var(--look-ink)!important
+    }
+    & body :is(#thread,#messages,#sandbox-conversation,.input-modes,#studio-bar,.studio-start,.studio-intro) {
+      background:var(--look-wash);color:var(--look-ink);border-color:var(--look-rule)
+    }
+    & body :is(.bubble,.pole-result,.suggestions button,button,.draft-preview) {
+      background-color:var(--look-paper);color:var(--look-ink);border-color:var(--look-rule)
+    }
+    & body :is(.mine .bubble,.bubble.mine,#account-entry) {background:var(--look-selected);color:var(--look-ink)}
+    & body :is(#send,button.apply,.studio-primary,#login button[type=submit],.input-modes button[aria-pressed=true]) {
+      background:var(--look-signal)!important;color:var(--look-paper)!important
+    }
+    & body :is(#notice,#typing,#studio-state,.studio-heading,#pole-notice) {color:var(--look-ink)}
+  }
+  html:root[data-look][data-look-page=sandbox] {
+    --wx-ink:var(--look-ink);--wx-muted:var(--look-ink);--wx-line:var(--look-rule);
+    --wx-panel:var(--look-wash);--wx-surface:var(--look-paper);--wx-focus:var(--look-signal);
+    & :is(body>main,.entry,main>header,#child-chat,.survey-route,.step,.intro,.steps,.postal,.result,.preview-actions,
+          #edit-panel,.sheet-head,.options button,.bar,.links,.actions,.wx-panel,.account-sheet,.claim-sheet) {
+      background-color:var(--look-paper);color:var(--look-ink);border-color:var(--look-rule)
+    }
+    & main :is(h1,h2,h3,.entry strong,.entry small,.back,.status,.heading,.survey-head,.mobile,.file-action,#status,#chat-context) {
+      color:var(--look-ink)
+    }
+    & body :is(a.portal-nav-button,.back,.entry:hover,.survey-actions button,.survey-actions a,#child-actions button,#child-log>*,.survey-route li) {
+      background:var(--look-wash);color:var(--look-ink);border-color:var(--look-rule)
+    }
+    & :is(.steps>section,.wx-heading,.rm-credit,main>footer,main>nav,.wx-forecast,.wx-heading h3) {
+      color:var(--look-ink);background-color:var(--look-paper);border-color:var(--look-rule)
+    }
+    & body :is(main>footer a,.rm-credit a,main p a,main>nav a,main>nav button,#locate) {
+      color:var(--look-signal);background-color:var(--look-paper);border-color:var(--look-rule)
+    }
+    & body main a.rain-link {background:var(--look-signal);color:var(--look-paper)}
+    & body :is(.start,.primary,#chat-launch,#child-form button[type=submit],#child-log .mine) {
+      background:var(--look-signal); color:var(--look-paper);border-color:var(--look-signal)
+    }
+  }
+  html:root[data-look][data-look-page=ojt] {
+    & :is(.wrap,.wrap section,.wrap article,.wrap nav,.wrap details,.wrap figure,.card,.photo-card,.scope-card,.lesson-section,.block,.badge,.related,.editorial,.practice-step,td) {
+      background:var(--look-paper);color:var(--look-ink);border-color:var(--look-rule)
+    }
+    & :is(.crumb,.intro,.count,.hero,.note,.wrap p.focus,.general,.short-steps,.intent,.lesson-toc,.flow-step,th,.portal-nav-button) {
+      background:var(--look-wash);color:var(--look-ink);border-color:var(--look-rule)
+    }
+    & .wrap :is(h1,h2,h3,p,small,figcaption,strong,li,dt,dd) {color:var(--look-ink)}
+    & .wrap a:not(.card,.portal-nav-button) {color:var(--look-signal)}
+    & .wrap :is(.unconfirmed,.group h3,.related a) {background:var(--look-wash);color:var(--look-ink)}
+    & :is(.block details,.block summary,.scope summary,figure figcaption,body>footer) {color:var(--look-ink);background:var(--look-paper)}
+    & .wrap :is(nav,li) a:not(.card,.portal-nav-button) {color:var(--look-signal);background-color:var(--look-paper)}
+    & .wrap .step-number {background:var(--look-signal);color:var(--look-paper)}
+  }
+  html:root[data-look]:is([data-look-page=editor],[data-look-page=memo]) {
+    & :is(main,header,dialog,section,.case-card,.case-nav,.active-panel,.case-switcher,.footer-actions,.masthead,.note,td) {
+      color:var(--look-ink);background-color:var(--look-paper);border-color:var(--look-rule)
+    }
+    & :is(th,.muted,.notice,.plan-head,.secondary,.portal-nav-button) {
+      color:var(--look-ink);background-color:var(--look-wash);border-color:var(--look-rule)
+    }
+    & body :is(.footer,footer,.stats .pill,main #status,#genericEditor,.marker-button.priority) {
+      background:var(--look-wash);color:var(--look-ink);border-color:var(--look-rule)
+    }
+    & body :is(small,#genericEditor label,.generic-editor-help,#save-state) {color:var(--look-ink)}
+    & body .footer #clear {background:var(--look-paper);color:var(--look-ink)}
+    & body .footer #portal-save,& :is(.primary,button[type=submit]) {color:var(--look-paper);background:var(--look-signal)}
+  }
+}

@@ -1,7 +1,7 @@
 {
   "schema": "archive-snapshot-source/v1",
   "sha256_lf": {
-    "scripts/archive_snapshot_builder.py": "97166c93652a1a155c30a1bc143ab77752692f5eefddb2665a7479cc49d1263d",
+    "scripts/archive_snapshot_builder.py": "48c3db6cde4df821cf537ab37d383bb0980603101aee118e715f2a089f4bb95c",
     "scripts/archive_snapshot_assets/app.js": "07c5eace515225a6016fd29078af57dc449892630344d0379ab509d69e85df9e",
     "scripts/archive_snapshot_assets/style.css": "edf7256918bed10ae7e5f53846b377f278347d608f71c7e1b29216c2926bad45"
   }

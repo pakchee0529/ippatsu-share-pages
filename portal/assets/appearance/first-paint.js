@@ -3,6 +3,8 @@
 (() => {
   if (window.ippatsuLook) return
   const root = document.documentElement
+  const section = document.currentScript?.dataset.sectionLook
+  if (section) root.dataset.lookPage = section
   const key = 'ippatsu.portal.appearance.v1'
   const themes = new Map([
     ['light','シンプル・ライト'], ['dark','シンプル・ダーク'],
