@@ -144,6 +144,14 @@
       "status": "planned",
       "start": "13:00",
       "end": "14:00"
+    },
+    {
+      "date": "261218",
+      "cs": "51401456",
+      "binding": "efe57fb5f78ecf3864899f573d0e30a94d05c66889555f3c8c7a992e154c6ebc",
+      "status": "planned",
+      "start": "09:00",
+      "end": "13:00"
     }
   ]
 }
