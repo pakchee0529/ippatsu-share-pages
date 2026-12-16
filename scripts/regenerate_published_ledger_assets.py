@@ -13,11 +13,11 @@ PAGES = ("index.html", "daily/index.html", "instructions/index.html")
 VERSIONED = re.compile(
     r'((?:href|src)="(?:\.\./)+portal/shared-ledger/'
     r'(?:views\.mjs|daily-hallmark-r2\.css|daily-field-layout-r1\.css)\?v=)'
-    r'\d{8}-(?:transport-r1|cut-details-r1)(?=-navy2"|")'
+    r'\d{8}-(?:transport-r1|cut-details-r1|photo-basis-r1)(?=-navy2"|")'
 )
 INPUT_LINK = re.compile(
     r'(href="(?:\.\./)+portal/shared-ledger/input\.html\?date=\d{6}'
-    r'&amp;management_no=\d{8}&amp;ui=)\d{8}-(?:transport-r1|cut-details-r1)(?=")'
+    r'&amp;management_no=\d{8}&amp;ui=)\d{8}-(?:transport-r1|cut-details-r1|photo-basis-r1)(?=")'
 )
 CONFIG = re.compile(r'<script id="shared-ledger-config" type="application/json">(.*?)</script>', re.S)
 

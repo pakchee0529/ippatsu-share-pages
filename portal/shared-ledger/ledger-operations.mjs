@@ -1,4 +1,4 @@
-import {canonicalQuantity,computeKinds,checkBaseEdit,assertRawBasis,activeKinds} from './quantity-kinds.mjs?v=20261203-cut-details-r1';
+import {canonicalQuantity,computeKinds,checkBaseEdit,assertRawBasis,activeKinds} from './quantity-kinds.mjs?v=20261216-photo-basis-r1';
 // Versioned explicit operations. Never infer/replay historical changes on read.
 export const CUTS=['E','N'].flatMap(k=>[10,20,30,40,50,60].map(n=>k+n));
 const clone=x=>JSON.parse(JSON.stringify(x)),base=r=>r.mode==='replace'?r.revised:r.initial;
@@ -89,7 +89,31 @@ export function detectLegacyQuantityMismatch(d){const o=d?.quantityOperations;if
 function isLegacyAdditionalDetailError(e,code){return typeof e==='string'&&e.startsWith(code+'：')&&/純追加内訳が追加必要数/.test(e);}
 /** 読取専用。保存値を壊さず、proven legacy追加不一致の内訳誤差だけ警告へ。他エラーは隠さない（保存はassertReady）。 */
 export function assertReadable(d){const p=compute(d);const legacy=detectLegacyQuantityMismatch(d);const legacyCodes=new Set(legacy.map(x=>x.code));const kept=[],demoted=[];for(const e of p.errors){const m=/^([EN]\d{2}|SB|TK|TR)：/.exec(e);const code=m&&m[1];if(code&&legacyCodes.has(code)&&isLegacyAdditionalDetailError(e,code))demoted.push(e);else kept.push(e);}const warnings=[...p.warnings,...legacy.map(x=>x.message),...demoted.map(e=>'読取保持（旧計算不一致の区分）：'+e)];if(d.quantityOperations&&!kept.length&&!legacy.length&&canonicalQuantity(p.records)!==canonicalQuantity(d.records))warnings.push('数量操作の再計算と上部数量が一致しません。表示は保存値を保持しています');return {records:clone(d.records),errors:kept,warnings,legacy,readable:true,compute:p};}
-export function photoTargets(d,c){const o=d?.quantityOperations;if(!o)return null;let original=Object.hasOwn(o.corrections,c)?o.corrections[c]:base(o.anchorRecords.find(x=>x.code===c)),changed=0;for(const code of CUTS)for(const row of d.details[code]||[])if(row.changeFrom&&integer(row.count)){let source;try{source=sourceCode(row.changeFrom.cut,row.changeFrom.size);}catch{continue;}if(source===c)original-=row.count;if(code===c&&row.targetNone!==true)changed+=row.count;}return {original,changed};}
+// A receipt snapshot is immutable. Photo claims use the corrected base before
+// outgoing/incoming construction details, never the photo-derived addition.
+export function photoTargets(d,c){
+  const o=d?.quantityOperations;
+  if(!o)return null;
+  const anchor=o.anchorRecords.find(r=>r.code===c);
+  let original=Object.hasOwn(o.baseCorrections||{},c)?o.baseCorrections[c]:
+    Object.hasOwn(o.corrections,c)?o.corrections[c]:base(anchor);
+  let changed=0;
+  if(!integer(original))return null;
+  // Direct changes and per-tree details are mutually exclusive for this code.
+  if(Object.hasOwn(o.directChanges||{},c)){
+    const final=o.directChanges[c];
+    if(!integer(final))return null;
+    return {original:Math.min(original,final),changed:Math.max(0,final-original)};
+  }
+  for(const code of CUTS)for(const row of d.details[code]||[]){
+    if(!row.changeFrom||!integer(row.count))continue;
+    let source;
+    try{source=sourceCode(row.changeFrom.cut,row.changeFrom.size);}catch{continue;}
+    if(source===c)original-=row.count;
+    if(code===c&&row.targetNone!==true)changed+=row.count;
+  }
+  return {original,changed};
+}
 
 export function ensureVineSlots(d){const r=d.records.find(x=>x.code==='TR'),n=base(r);if(n===null||r.additional===null)return d;const total=n+r.additional;if(!integer(total)||total>100)throw Error('TR：箇所数と最大100写真組を確認してください');const ids=new Set(Object.values(d.pairs).flat().map(p=>p.id));while(d.pairs.TR.length<total){let id='TR-slot-'+d.pairs.TR.length;while(ids.has(id))id+='x';ids.add(id);d.pairs.TR.push({id,before:{date:d.pairs.TR[0]?.before.date||'',no:''},after:{date:d.pairs.TR[0]?.after.date||'',no:''},width:null,height:null});}return d;}
 

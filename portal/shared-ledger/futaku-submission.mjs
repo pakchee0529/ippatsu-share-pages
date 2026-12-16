@@ -1,8 +1,8 @@
-import {documentDesignNumber} from './design-number.mjs?v=20261203-cut-details-r1';
-import {projectUI} from './native-adapter.mjs?v=20261203-cut-details-r1';
-import {quantityTotal} from './quantity-format.mjs?v=20261203-cut-details-r1';
-import {quantityLabel,quantityUnit} from './quantity-kinds.mjs?v=20261203-cut-details-r1';
-import {sectionActive} from './special-summary.mjs?v=20261203-cut-details-r1';
+import {documentDesignNumber} from './design-number.mjs?v=20261216-photo-basis-r1';
+import {projectUI} from './native-adapter.mjs?v=20261216-photo-basis-r1';
+import {quantityTotal} from './quantity-format.mjs?v=20261216-photo-basis-r1';
+import {quantityLabel,quantityUnit} from './quantity-kinds.mjs?v=20261216-photo-basis-r1';
+import {sectionActive} from './special-summary.mjs?v=20261216-photo-basis-r1';
 
 const codes = [...['E','N'].flatMap(k => [10,20,30,40,50,60].map(n => k+n)), 'TK','TR','SB'];
 const columns = [...codes,'transport','guard','photos'];
