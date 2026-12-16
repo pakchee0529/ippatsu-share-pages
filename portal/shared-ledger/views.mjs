@@ -1,14 +1,14 @@
 import('../assets/appearance/portal.mjs?v=261215b').catch(() => {});
-import {documentDesignNumber} from './design-number.mjs?v=20261203-cut-details-r1';
-import {attachSubmissionButton,completeDailySubmissionRows,savedSubmissionRow} from './futaku-submission.mjs?v=20261203-cut-details-r1';
-import {resolveLocation} from './oaza-location.mjs?v=20261203-cut-details-r1';
-import {attachEntranceLinks} from './daily-entrance.mjs?v=20261203-cut-details-r1';
-import {attachCorrectionEditor} from './correction-editor.mjs?v=20261203-cut-details-r1';
+import {documentDesignNumber} from './design-number.mjs?v=20261216-photo-basis-r1';
+import {attachSubmissionButton,completeDailySubmissionRows,savedSubmissionRow} from './futaku-submission.mjs?v=20261216-photo-basis-r1';
+import {resolveLocation} from './oaza-location.mjs?v=20261216-photo-basis-r1';
+import {attachEntranceLinks} from './daily-entrance.mjs?v=20261216-photo-basis-r1';
+import {attachCorrectionEditor} from './correction-editor.mjs?v=20261216-photo-basis-r1';
 const assetVersion=new URL(import.meta.url).searchParams.get('v')||'';
-import {config} from './config.mjs?v=20261203-cut-details-r1';
-import {loadDay,applyCard,CODES} from './read-model.mjs?v=20261203-cut-details-r1';
-import {normalizeProjection} from './ledger-view-model.mjs?v=20261203-cut-details-r1';
-import {renderProjection} from './ledger-view-render.mjs?v=20261203-cut-details-r1';
+import {config} from './config.mjs?v=20261216-photo-basis-r1';
+import {loadDay,applyCard,CODES} from './read-model.mjs?v=20261216-photo-basis-r1';
+import {normalizeProjection} from './ledger-view-model.mjs?v=20261216-photo-basis-r1';
+import {renderProjection} from './ledger-view-render.mjs?v=20261216-photo-basis-r1';
 let refreshNumber=0,published;
 function submissionDesign(document) {
   try { return documentDesignNumber(document); } catch { return null; }
@@ -37,12 +37,12 @@ attachEntranceLinks(config.date);
 if (document.body.dataset.sharePageDate === config.date || document.body.dataset.shareView === 'daily') {
   const styles = document.createElement('link');
   styles.rel = 'stylesheet';
-  styles.href = new URL('./field-updates.css?v=20261203-cut-details-r1', import.meta.url).href;
+  styles.href = new URL('./field-updates.css?v=20261216-photo-basis-r1', import.meta.url).href;
   document.head.append(styles);
 }
 if (document.body.dataset.sharePageDate === config.date && !document.body.dataset.shareView) {
   // Optional and independent of ledger availability.
-  import('./report-times.mjs?v=20261203-cut-details-r1')
+  import('./report-times.mjs?v=20261216-photo-basis-r1')
     .then(({watchReportTimes}) => watchReportTimes(config))
     .catch(() => {}); // A missing optional module must not block the ledger.
 }

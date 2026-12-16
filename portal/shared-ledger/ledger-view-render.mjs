@@ -1,10 +1,10 @@
-import {locationField} from './oaza-location.mjs?v=20261203-cut-details-r1';
-import {publicQuantityText} from './quantity-format.mjs?v=20261203-cut-details-r1';
-import {order,label,groups,show,unit,totalText,ledgerUI,workItems,clearanceText,designText} from './ledger-view-model.mjs?v=20261203-cut-details-r1';
-import {historyText,total} from './read-model.mjs?v=20261203-cut-details-r1';
-import {appendSummary} from './daily-render.mjs?v=20261203-cut-details-r1';
-import {photoGridHTML,photoGridCSS} from './photo-grid.mjs?v=20261203-cut-details-r1';
-import {printedPhotoGrid} from './print-order.mjs?v=20261203-cut-details-r1';
+import {locationField} from './oaza-location.mjs?v=20261216-photo-basis-r1';
+import {publicQuantityText} from './quantity-format.mjs?v=20261216-photo-basis-r1';
+import {order,label,groups,show,unit,totalText,ledgerUI,workItems,clearanceText,designText} from './ledger-view-model.mjs?v=20261216-photo-basis-r1';
+import {historyText,total} from './read-model.mjs?v=20261216-photo-basis-r1';
+import {appendSummary} from './daily-render.mjs?v=20261216-photo-basis-r1';
+import {photoGridHTML,photoGridCSS} from './photo-grid.mjs?v=20261216-photo-basis-r1';
+import {printedPhotoGrid} from './print-order.mjs?v=20261216-photo-basis-r1';
 const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x;};
 const kinds=[['E','枝切り'],['N','根切り'],['TK','竹'],['TR','つる'],['SB','柴']];
 function quantityTables(parent,p,mode) {
