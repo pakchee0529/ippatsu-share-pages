@@ -1,4 +1,4 @@
-import('../assets/appearance/portal.mjs?v=261215b').catch(() => {});
+import('../assets/appearance/portal.mjs?v=261216a').catch(() => {});
 import {documentDesignNumber} from './design-number.mjs?v=20261216-photo-basis-r1';
 import {attachSubmissionButton,completeDailySubmissionRows,savedSubmissionRow} from './futaku-submission.mjs?v=20261216-photo-basis-r1';
 import {resolveLocation} from './oaza-location.mjs?v=20261216-photo-basis-r1';

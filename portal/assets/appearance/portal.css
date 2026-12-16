@@ -1,4 +1,9 @@
 @media screen {
+ /* Only the head reader sets this flag. Never hide a no-JS or printed page. */
+ html:root[data-look-pending] {
+   background:Canvas!important;color-scheme:light dark;
+   &::before,&::after,& body { visibility:hidden!important; }
+ }
 [data-look="light"],[data-option="light"]{
  --look-paper:#fff;--look-ink:#19262f;--look-wash:#eff3f6;--look-signal:#006960;--look-selected:#deefed;--look-rule:#ccd6dc;
  --look-canvas:#f4f6f8;--look-scene:none;--look-radius:13px;

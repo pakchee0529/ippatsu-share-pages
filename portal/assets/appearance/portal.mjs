@@ -1,12 +1,8 @@
-// Presentation only. A missing stylesheet must leave the original controls in place.
+// Older generated pages can still load the appearance module without a head entry.
 const root = document.documentElement
-const key = 'ippatsu.portal.appearance.v1'
-const themes = new Map([
-  ['light','シンプル・ライト'], ['dark','シンプル・ダーク'],
-  ['mist','朝霧の山'], ['steel','鋼と朱'], ['night','夜の稜線'], ['forest','森の当番'],
-  ['atlas','山の地図帳'], ['waves','旭の波'], ['bloom','花の里'],
-  ['survey','測量図'], ['tram','夕暮れの索道'], ['type','群青と白']
-])
+if (!window.ippatsuLook) await import('./first-paint.js?v=261216a')
+const look = window.ippatsuLook
+const {themes} = look
 const find = s => document.querySelector(s)
 function el(tag,text,cls) {
   const node = document.createElement(tag)
@@ -14,35 +10,15 @@ function el(tag,text,cls) {
   if (cls) node.className = cls
   return node
 }
-// Do not send storage events to legacy editors. They rerender pending fields on any such event.
-function preference(value) {
-  return new Promise((resolve,reject) => {
-    const open = indexedDB.open(key,1)
-    open.onupgradeneeded = () => open.result.createObjectStore('preferences')
-    open.onerror = open.onblocked = () => reject()
-    open.onsuccess = () => {
-      const db = open.result
-      const tx = db.transaction('preferences',value?'readwrite':'readonly')
-      const store = tx.objectStore('preferences')
-      const request = value ? store.put(value,'theme') : store.get('theme')
-      tx.oncomplete = () => resolve(themes.has(request.result)?request.result:'light')
-      tx.onabort = () => reject(tx.error)
-      db.close()
-    }
-  })
-}
-let chosen = 'light'
-let dialog, entry
-function show(id) {
-  root.dataset.look = id
-  if (entry) entry.textContent = 'テーマを変更　›'
+let dialog
+function markSelection(id) {
   for (const b of dialog?.querySelectorAll('[data-option]') || []) {
     b.setAttribute('aria-pressed', String(b.dataset.option === id))
   }
 }
 function menu(panel) {
   const toggle = find('#portal-menu-btn')
-  entry = el('button','','portal-menu-item look-entry')
+  const entry = el('button','テーマを変更　›','portal-menu-item look-entry')
   entry.type = 'button'
   entry.setAttribute('role','menuitem')
   entry.setAttribute('aria-haspopup','dialog')
@@ -56,7 +32,7 @@ function menu(panel) {
     const b = el('button',label)
     b.type = 'button'
     b.dataset.option = id
-    b.onclick = () => show(id)
+    b.onclick = () => { look.preview(id); markSelection(id) }
     grid.append(b)
   }
   const cancel = el('button','取消')
@@ -65,20 +41,26 @@ function menu(panel) {
   footer.append(cancel,ok)
   dialog.append(title,el('p','ログイン不要。このブラウザで次回も同じテーマを使います。'),grid,footer)
   document.body.append(dialog)
+  let chosen
   entry.onclick = () => {
+    chosen = root.dataset.look || 'light'
+    look.preview(chosen)
+    markSelection(chosen)
     if (!panel.hidden) toggle.click()
     dialog.showModal()
     dialog.scrollTop = 0
   }
   dialog.onclose = () => {
-    show(chosen)
+    look.finish(chosen)
     toggle.focus({preventScroll:true})
   }
   cancel.onclick = () => dialog.close()
   ok.onclick = async () => {
     chosen = root.dataset.look
-    try { await preference(chosen) }
+    ok.disabled = true
+    try { await look.save(chosen) }
     catch { window.alert('ブラウザに保存できません。今のページだけに反映します。') }
+    ok.disabled = false
     dialog.close()
   }
 }
@@ -218,23 +200,19 @@ function navigation() {
     keyboard()
   }
 }
-const style = el('link')
-style.rel = 'stylesheet'
-style.href = new URL('./portal.css?v=261215b', import.meta.url).href
-style.onload = () => {
-  show(chosen)
+function mount() {
   const panel = find('#portal-menu-panel')
   if (panel && find('#portal-menu-btn')) menu(panel)
   else navigation()
-  show(chosen)
-  const sync = async () => {
-    try {
-      const id = await preference()
-      if (!dialog?.open) show(chosen=id)
-    } catch { /* Storage may be unavailable in private browsing. */ }
-  }
-  sync()
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden) sync()})
-  addEventListener('pageshow',e=>{if(e.persisted) sync()})
 }
-document.head.append(style)
+const sheet = find('link[data-portal-look]')
+if (sheet) {
+  // The static sheet precedes this module. Keep native controls on a CSS error.
+  if (sheet.sheet) mount()
+} else {
+  const style = el('link')
+  style.rel = 'stylesheet'
+  style.href = new URL('./portal.css?v=261216a', import.meta.url).href
+  style.onload = mount
+  document.head.append(style)
+}

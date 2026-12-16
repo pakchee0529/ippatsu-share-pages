@@ -5,7 +5,7 @@ from urllib.parse import urljoin,urlsplit
 import json,re,unicodedata,hashlib,shutil,datetime,argparse,sys,types,stat
 P=Path(__file__).parent.resolve()
 # The company source contract pins this builder; validate new dependencies before import.
-DEPENDENCY_SHA256_LF = {'archive_alias_map_pages.py': '10556980318cbe89183fe7a0a423cff1319e5d6e52c3f12746d6e3428e953835', 'archive_alias_maps.json': '2204fb2bdbe74c8e05a7f5e4b45ec4104381c37647851d7c144c09ab7e3b963f', 'archive_map_contract.py': '9f52dd770ec2ba0d06fbb07ba775e99b46f3658cd77be64dbbe6314e08dc7ca2', 'archive_map_availability.json': '18165217a47a8c70599a7c56505fc0d0e2b9a7a02def32d6e94efa7ba4381096'}
+DEPENDENCY_SHA256_LF = {'appearance_sections.py': '5bccd690c383c93ace9953c5cc56a210fa6bffb8fa816eb30ccd6a3fa1cc72fa', 'archive_alias_map_pages.py': '10556980318cbe89183fe7a0a423cff1319e5d6e52c3f12746d6e3428e953835', 'archive_alias_maps.json': '2204fb2bdbe74c8e05a7f5e4b45ec4104381c37647851d7c144c09ab7e3b963f', 'archive_map_contract.py': '9f52dd770ec2ba0d06fbb07ba775e99b46f3658cd77be64dbbe6314e08dc7ca2', 'archive_map_availability.json': '18165217a47a8c70599a7c56505fc0d0e2b9a7a02def32d6e94efa7ba4381096'}
 verified_dependencies={}
 for relative, expected in DEPENDENCY_SHA256_LF.items():
  dependency=P/relative
@@ -16,7 +16,7 @@ for relative, expected in DEPENDENCY_SHA256_LF.items():
   raise ValueError('Archive map dependency changed: '+relative)
  verified_dependencies[relative]=raw_dependency
 # Execute the verified source bytes, never an existing pyc or cached module.
-for module_name in ('archive_map_contract','archive_alias_map_pages'):
+for module_name in ('archive_map_contract','archive_alias_map_pages','appearance_sections'):
  filename=module_name+'.py';module=types.ModuleType(module_name)
  module.__file__=str(P/filename);module.__package__=None;module.__spec__=None
  sys.modules[module_name]=module
@@ -115,6 +115,7 @@ for name in ['app.js','style.css']:
  if name=='app.js':value=value.replace('/portal/archive/',WEB).replace('https://pakchee0529.github.io/ippatsu-share-pages','https://pakchee0529.github.io').replace('https://pakchee0529.github.io/portal/','https://pakchee0529.github.io/ippatsu-share-pages/portal/')
  (ASSETS/name).write_text(value,'utf-8')
 (ASSETS/'ledger.css').write_text('\n'.join(ledger_styles),'utf-8')
+from appearance_sections import section_html
 def shell(initial=''):
  css='<link rel="stylesheet" href="'+WEB+'archive-v2-r1/ledger.css"><link rel="stylesheet" href="'+WEB+'archive-v2-r1/style.css?v='+hashlib.sha256((SOURCE_ASSETS/'style.css').read_bytes()).hexdigest()[:16]+'">'
  css+='''<link rel="stylesheet" href="/ippatsu-share-pages/portal/assets/section-index.css?v=8ad88117a370">'''
@@ -125,7 +126,8 @@ def shell(initial=''):
   encoded=json.dumps(subset,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
   script='<script type="application/json" id="archive-snapshot-data">'+encoded+'</script><script>'+(ASSETS/'app.js').read_text('utf-8')+'</script>'
  css+='''<link rel="stylesheet" data-archive-screen="navy" href="/ippatsu-share-pages/portal/assets/archive-screen.css">'''
- return '<!doctype html><html lang="ja" data-archive-snapshots="v1"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>完了アーカイブ</title>'+css+'<body data-catalog-version=\"'+hashlib.sha256((ASSETS/'catalog.json').read_bytes()).hexdigest()[:20]+'\" data-initial-date="'+initial+'"><header><a href="/ippatsu-share-pages/portal/">共有ポータル</a><h1>完了アーカイブ</h1><p>保存済みの離隔表・指示書</p></header><main><p id="scope-notice" role="status"></p><form id="filters"><label>設計番号<input id="design" type="search" inputmode="text" placeholder="例：6326" autocomplete="off"></label><button type="submit">設計番号で表示</button><label>作業日<input id="day" type="date"></label><button type="button" id="date-open">日付で表示</button><button type="button" id="reset">日付一覧</button><button type="button" id="unregistered">設計番号未登録</button></form><p id="message" role="status" aria-live="polite"></p><section id="results"></section><button id="older" type="button" hidden>以前の日付を10件表示</button></main>'+script+'</body></html>'
+ page='<!doctype html><html lang="ja" data-archive-snapshots="v1"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>完了アーカイブ</title>'+css+'<body data-catalog-version=\"'+hashlib.sha256((ASSETS/'catalog.json').read_bytes()).hexdigest()[:20]+'\" data-initial-date="'+initial+'"><header><a href="/ippatsu-share-pages/portal/">共有ポータル</a><h1>完了アーカイブ</h1><p>保存済みの離隔表・指示書</p></header><main><p id="scope-notice" role="status"></p><form id="filters"><label>設計番号<input id="design" type="search" inputmode="text" placeholder="例：6326" autocomplete="off"></label><button type="submit">設計番号で表示</button><label>作業日<input id="day" type="date"></label><button type="button" id="date-open">日付で表示</button><button type="button" id="reset">日付一覧</button><button type="button" id="unregistered">設計番号未登録</button></form><p id="message" role="status" aria-live="polite"></p><section id="results"></section><button id="older" type="button" hidden>以前の日付を10件表示</button></main>'+script+'</body></html>'
+ return section_html(VIEW + ('/'+initial+'/view.html' if initial else '/index.html'),page)
 (PUBLIC/'index.html').write_text(shell(),'utf-8')
 allow=[VIEW+'/index.html']+[VIEW+'/archive-v2-r1/'+x for x in ['app.js','style.css','ledger.css','catalog.json']]
 for day in [d for d in days if d['available'] and (not args.date or d['date']==args.date)]:

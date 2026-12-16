@@ -1,4 +1,4 @@
-import * as construction from './construction-fields.mjs?v=20261216-input-photo-basis-r1';
+import * as construction from './construction-fields.mjs?v=20261216-input-look-r1';
 import {orderedQuantities} from './quantity-kinds.mjs?v=20261216-photo-basis-r1';
 import * as ops from './ledger-operations.mjs?v=20261216-photo-basis-r1';
 import {publishedSource} from './published-basis.mjs?v=20261216-photo-basis-r1';
@@ -8,7 +8,7 @@ import {printedPhotoGrid} from './print-order.mjs?v=20261216-photo-basis-r1';
 import {allocateDetails,undoAllocation} from './allocation.mjs?v=20261216-photo-basis-r1';
 import {equipmentSpec} from './special-summary.mjs?v=20261216-photo-basis-r1';
 import {context,request,date,cs,rememberContext} from './runtime-context.mjs?v=20261216-photo-basis-r1';
-import {mountGuardActual} from './guard-actual.mjs?v=20261216-input-photo-basis-r1';
+import {mountGuardActual} from './guard-actual.mjs?v=20261216-input-look-r1';
 import {fromNative,toNative} from './native-adapter.mjs?v=20261216-photo-basis-r1';
 import {fixture,CUTS,PAIRS,CODES,SPECIAL,SPECIES,KEY,DRAFT_KEY,copy,label,uid,blankPair,pairActive,diameterOptions,allDiameters,seed,validate,load,loadDraft,save,saveDraft,reset,restorePrevious,projection,issues,addPhotos,syncCut,movePair,applyBanner,refCount,parsePhotoNumbers,additionalBalance,ensureAdditionalRows,transportVehicle,TAB_DRAFT_PREFIX,preserveDraft,listDrafts} from './input-model.mjs?v=20261216-photo-basis-r1';
 import {readContext} from './offline-context.mjs?v=20261216-photo-basis-r1';

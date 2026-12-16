@@ -8508,7 +8508,8 @@ def write_archive_detail_pages(
             verify_archive_contract(archive_doc, archive_html, snapshot_renderer=build_archive_instructions_html_from_source)
         from archive_map_contract import verify_rendered
         verify_rendered(archive_html, ent.date, map_views)
-        staged.append((out_path, archive_html))
+        from appearance_sections import section_html
+        staged.append((out_path, section_html(f'portal/archive/{ent.date}/index.html', archive_html)))
     for out_path, archive_html in staged:
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(archive_html, encoding="utf-8", newline="\n")
@@ -8555,8 +8556,9 @@ def build_html(
     </article>"""
         )
     cards_str = "\n".join(cards)
+    from portal_appearance import top_appearance
     today_schedule_js = build_portal_today_schedule_js(calendar_api_key)
-    return f"""<!DOCTYPE html>
+    return top_appearance(f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -8852,7 +8854,7 @@ body {{ max-width: 54rem; padding-block: 24px 48px; font-family: var(--top-font)
   </script>
 </body>
 </html>
-"""
+""")
 
 
 def _readonly_map_action(item: SurveyPublicItem) -> str:
@@ -9908,6 +9910,8 @@ def _write_portal_html(repo_root: Path, rel: str, html: str) -> Path:
         html = inject_site_icon_links(html, _portal_icon_base_href(rel))
     else:
         html = _strip_site_icon_links(html)
+    from appearance_sections import section_html
+    html = section_html(rel, html)
     out_path.write_text(strip_trailing_whitespace(html), encoding="utf-8", newline="\n")
     return out_path
 
