@@ -1,5 +1,5 @@
 import {editingContext} from './short-edits.mjs';
-import {checkStartup} from './sandbox-check.mjs?v=multiart1';
+import {checkStartup} from './sandbox-check.mjs?v=lv261216a';
 
 const marker=/<!--ippatsu-checks:([A-Za-z0-9+/=]+)-->/g;
 function readCases(html){

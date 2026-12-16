@@ -7,10 +7,10 @@ import {displayReference,resizeReference} from '../sandbox/reference.mjs?v=waiti
 import {attachCamera} from './camera.mjs?v=native1';
 import {readDesk,writeDesk,switchWork,workName,filterByName,disambiguate,editorTarget,publishReview} from './studio.mjs?v=261214a';
 import {literalEdit,targetedEdit} from './short-edits.mjs?v=local2';
-import {preserveBehavior,projectHistory} from './behavior-history.mjs?v=multiart1';
+import {preserveBehavior,projectHistory} from './behavior-history.mjs?v=lv261216a';
 import {numberedChoices,resolveChoice} from './choices.mjs?v=short1';
 import {basicCounter} from './basic-counter.mjs';
-import {checkStartup,checkLabel} from './sandbox-check.mjs?v=multiart1';
+import {checkStartup,checkLabel} from './sandbox-check.mjs?v=lv261216a';
 import {workingStatus} from './working.mjs';
 import {imageInput} from '../sandbox/image-input.mjs?v=bounded1';
 import {call,linkFor} from '../sandbox/api.mjs?v=multiart1';
@@ -473,7 +473,7 @@ async function generate(job){
     const separate=reply.kind==='newDraft'||job.route?.separate;
     const newPage=separate||(!draft&&!target);
     if(reply.draft?.html){
-      step('下書きをブラウザで開いています');
+      step(newPage?'スマホ幅で表示と押しやすさを確認しています':'下書きをブラウザで開いています');
       if(reply.steps?.length)step('下書きで操作と結果を検査しています');
       let required=reply.steps||[];
       const previousPhoto=separate?null:(draft||target?.definition)?.photo;
@@ -481,7 +481,7 @@ async function generate(job){
       let error=await checkStartup(reply.draft.html,required,newPage,checkedPhoto,reply.draft.generatedArt);
       if(epoch!==generation)return false;
       if(error){
-        step('起動エラーを修正しています');
+        step('画面や操作の問題を修正しています');
         reply=await call('sandboxDraft',{...job.payload,previous:reply.draft,repairSteps:required,prompt:'元の依頼と検査対象のidを保ち、指定の検査手順がそのまま通るように直して。 '+error+' 元の依頼：'+job.text.slice(0,1200)},label=>{if(epoch===generation)step(label);});
         if(epoch!==generation)return false;
         checkedPhoto=reply.draft?.photo||checkedPhoto;

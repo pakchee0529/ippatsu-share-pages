@@ -1,4 +1,4 @@
-import {childChat} from './child-chat.mjs?v=management-pair1';
+import {childChat} from './child-chat.mjs?v=lv261216a';
 import {surveyNavigation} from './survey-navigation.mjs?v=origin1';
 import {call} from './api.mjs?v=multiart1';
 import {previewPage} from './preview.mjs?v=multiart1';
