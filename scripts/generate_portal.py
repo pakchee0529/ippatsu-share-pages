@@ -8555,8 +8555,9 @@ def build_html(
     </article>"""
         )
     cards_str = "\n".join(cards)
+    from portal_appearance import top_appearance
     today_schedule_js = build_portal_today_schedule_js(calendar_api_key)
-    return f"""<!DOCTYPE html>
+    return top_appearance(f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -8852,7 +8853,7 @@ body {{ max-width: 54rem; padding-block: 24px 48px; font-family: var(--top-font)
   </script>
 </body>
 </html>
-"""
+""")
 
 
 def _readonly_map_action(item: SurveyPublicItem) -> str:

@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 
 from apply_saved_ledger_views import ASSET_VERSION, validate_asset_generation
+from portal_appearance import VIEW_VERSION, live_appearance, top_appearance
 
 PAGES = ("index.html", "daily/index.html", "instructions/index.html")
 VERSIONED = re.compile(
@@ -37,10 +38,11 @@ def generate(asset_root, source_root, out_root, start):
             if not src.is_file():
                 raise ValueError(f"Incomplete published daily set: {directory.name}")
             text = src.read_bytes().decode("utf8")
-            updated = render(text)
+            prefix = "../../portal/" if name == "index.html" else "../../../portal/"
+            updated = live_appearance(render(text), prefix)
             if not CONFIG.search(text) or CONFIG.findall(text) != CONFIG.findall(updated):
                 raise ValueError(f"Published case data not preserved: {src}")
-            if f'views.mjs?v={ASSET_VERSION}"' not in updated:
+            if f'views.mjs?v={VIEW_VERSION}"' not in updated:
                 raise ValueError(f"Missing ledger entry: {src}")
             rows.append((src.relative_to(source_root), updated))
         candidates.extend(rows)
@@ -55,9 +57,16 @@ if __name__ == "__main__":
     p.add_argument("--source", required=True, type=Path)
     p.add_argument("--out", required=True, type=Path)
     p.add_argument("--from-date", required=True)
+    p.add_argument("--appearance-top", action="store_true",
+                   help="Explicit, appearance-only TOP refresh; never part of daily publication")
     args = p.parse_args()
     if not re.fullmatch(r'\d{6}', args.from_date):
         p.error("--from-date must be YYMMDD")
     if args.source.resolve() == args.out.resolve():
         p.error("Generate to a separate directory")
     generate(Path(__file__).resolve().parents[1], args.source, args.out, args.from_date)
+    if args.appearance_top:
+        source = (args.source / "portal/index.html").read_bytes().decode("utf8")
+        target = args.out / "portal/index.html"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(top_appearance(source).encode("utf8"))

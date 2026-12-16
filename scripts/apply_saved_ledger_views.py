@@ -7,11 +7,13 @@ from pathlib import Path
 from html import escape,unescape
 import re,json
 
+from portal_appearance import LOOK_VERSION, VIEW_VERSION, appearance_head
+
 CODES=['E10','E20','E30','E40','E50','E60','N10','N20','N30','N40','N50','N60','SB','TK','TR']
 ASSET_VERSION='20261216-photo-basis-r1'
 # The input guard was released separately from the daily views. Keep each
 # asset pinned, including the version in transitive imports and the offline shell.
-INPUT_VERSION = '20261216-input-photo-basis-r1'
+INPUT_VERSION = '20261216-input-look-r1'
 INPUT_MODULES = frozenset({'input-bootstrap.mjs', 'input.mjs', 'guard-actual.mjs', 'construction-fields.mjs', 'construction-fields.css'})
 
 
@@ -19,6 +21,8 @@ def _check_asset_version(ref):
     path, separator, query = ref.partition('?')
     name = path.removeprefix('./')
     version = INPUT_VERSION if name in INPUT_MODULES else ASSET_VERSION
+    if name == 'views.mjs':
+        version = VIEW_VERSION
     if '/' in name or '\\' in name or not separator or query != 'v=' + version:
         raise ValueError('Mixed ledger asset generation: ' + ref)
     return name
@@ -58,7 +62,16 @@ def validate_asset_generation(root):
         raise ValueError('Incomplete ledger input shell')
     def refs(text):
         return re.findall(r"""(?:src|href)=["']([^"']+\.(?:mjs|css)(?:\?[^"']*)?)["']""", text)
-    entry = {_check_asset_version(ref) for ref in refs(html)}
+    # The only non-ledger references allowed in this shell are the exact
+    # versioned appearance entries, cached separately from mandatory inputs.
+    if appearance_head(html, '../') != html:
+        raise ValueError('Missing or outdated appearance head')
+    looks = [f'../assets/appearance/{name}?v={LOOK_VERSION}'
+             for name in ('first-paint.js', 'portal.css', 'portal.mjs')]
+    look_cache = re.search(r'const LOOKS=(\[.*?\]);', worker)
+    if not look_cache or json.loads(look_cache[1]) != looks:
+        raise ValueError('Offline appearance cache mismatch')
+    entry = {_check_asset_version(ref) for ref in refs(html) if ref != looks[1]}
     if 'input-bootstrap.mjs' not in entry or not entry <= shell:
         raise ValueError('Ledger input generation mismatch')
     for path in assets.glob('*.mjs'):
@@ -139,7 +152,7 @@ def transform(root:Path,date:str,text:str,*,asset_root=None)->str:
     text=re.sub(r'<script id="shared-ledger-config" type="application/json">.*?</script>\s*','',text,flags=re.S)
     text=re.sub(r'<script type="module" src="(?:assets/views.mjs|../../portal/shared-ledger/views.mjs)(?:\?[^"]*)?"></script>\s*','',text)
     encoded=json.dumps(config,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
-    version=ASSET_VERSION
+    version=VIEW_VERSION
     text=text.replace('</body>','<script id="shared-ledger-config" type="application/json">'+encoded+'</script>\n<script type="module" src="../../portal/shared-ledger/views.mjs?v='+version+'"></script>\n</body>')
     if 'data-daily-clearance' not in text:text=text.replace('<main>','<main>\n<p data-daily-clearance><a class="btn" href="daily/">日次離隔表</a></p>',1)
     style_link=screen_style_link('../../portal/shared-ledger/')
@@ -151,7 +164,7 @@ def transform(root:Path,date:str,text:str,*,asset_root=None)->str:
     styles=style_link+'\n'+(layout_link+'\n' if layout_link else '')
     text=text.replace('</head>',styles+'</head>',1)
     templates(root,date,encoded)
-    return text
+    return appearance_head(text, '../../portal/')
 
 INSTRUCTION_NOTE_ENTRY = """
 <section aria-labelledby="permanent-note-heading">
@@ -188,7 +201,8 @@ def templates(root,date,encoded,permanent_notes=None):
             content += '<script id="permanent-note-data" type="application/json">' + note_data + '</script>'
         out=root/'share'/date/folder;out.mkdir(exist_ok=True)
         nav='<nav class="view-nav"><a href="../">共有ページに戻る</a><a id="ledger-input-top" href="#">台帳入力</a></nav>' if mode=='instructions' else '<a href="../">当日の共有ページへ戻る</a>'
-        html=f'<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{date} {title}</title><style>{style}</style>{screen_style_link('../../../portal/shared-ledger/')}{field_layout_link('../../../portal/shared-ledger/',date)}{note_style}</head><body data-share-view="{mode}"><header>{nav}<h1>{title}</h1><p>閲覧用。変更・追加は新版台帳で入力し、ポータル保存後に反映します。</p></header><main><div id="error" role="alert"></div>{content}</main><script id="shared-ledger-config" type="application/json">{encoded}</script><script type="module" src="../../../portal/shared-ledger/views.mjs?v={ASSET_VERSION}"></script></body></html>'
+        html=f'<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{date} {title}</title><style>{style}</style>{screen_style_link('../../../portal/shared-ledger/')}{field_layout_link('../../../portal/shared-ledger/',date)}{note_style}</head><body data-share-view="{mode}"><header>{nav}<h1>{title}</h1><p>閲覧用。変更・追加は新版台帳で入力し、ポータル保存後に反映します。</p></header><main><div id="error" role="alert"></div>{content}</main><script id="shared-ledger-config" type="application/json">{encoded}</script><script type="module" src="../../../portal/shared-ledger/views.mjs?v={VIEW_VERSION}"></script></body></html>'
+        html=appearance_head(html, '../../../portal/')
         target=out/'index.html'
         if target.exists() and target.read_bytes().endswith(b'\n'):html+='\n'
         if not target.exists() or target.read_text(encoding='utf-8')!=html:target.write_text(html,encoding='utf-8',newline='\n')
