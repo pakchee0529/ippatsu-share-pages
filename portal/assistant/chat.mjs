@@ -56,7 +56,7 @@ function show(){const active=!!token;$("#welcome").hidden=active;$("#thread").hi
 function clear(){window.dispatchEvent(new Event("studio-lock"));desk.clear();liveMode=false;forget();resetInputMode();token="";history=[];sessionStorage.removeItem(conversationKey("lastReceipt"));sessionStorage.removeItem(conversationKey("history"));sessionStorage.removeItem("ippatsu.chat.session");sessionStorage.removeItem(conversationKey("pending"));$("#messages").replaceChildren();show();}
 async function api(action,data={}){
   let response;
-  try{response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",...(token?{"x-ippatsu-session":token}:{})},body:JSON.stringify({action,...data}),cache:"no-store"});}
+  try{response=await fetch(endpoint,{method:"POST",keepalive:action==="apply",headers:{"Content-Type":"application/json",...(token?{"x-ippatsu-session":token}:{})},body:JSON.stringify({action,...data}),cache:"no-store"});}
   catch{throw Error("通信できません。電波のよい場所で結果を確認してください。");}
   const result=await response.json();
   if(!response.ok){if(response.status===401&&token){clear();$("#notice").textContent="暗証番号をもう一度入力してください。";}throw Error(result.message||"処理できませんでした。");}
@@ -205,16 +205,37 @@ function pending(id,text){sessionStorage.setItem(conversationKey("lastReceipt"),
 function confirmation(id,text,check=false){
   const box=bubble(text),button=document.createElement("button");button.type="button";button.className="apply";box.append(button);
   button.textContent=check?"結果を読み直す":"この内容で反映";
-  let timer, receipt, lastMessage;
+  let timer, receipt, lastMessage, started=Date.now();
+  const session=token;
+  const active=()=>button.isConnected&&token===session;
+  const checkLater=ms=>{
+    if(!active())return;
+    timer=setTimeout(()=>{
+      if(!active()||button.disabled)return;
+      if(document.hidden){checkLater(3000);return;}
+      button.click();
+    },ms);
+  };
   button.onclick=async()=>{
     clearTimeout(timer);
     button.disabled=true;
+    if(!check){started=Date.now();button.textContent="受付を確認中…";}
     try{const r=await api(check?"status":"apply",{id});
+      if(!active())return;
       if(r.state==="preview"){if(check){confirmation(id,r.summary);button.remove();return;}}
       const schedule=r.workflow_kind==="schedule";
-      const message=r.message||r.summary||"受付の状態を確認してください。";
-      // Saving the completion event and publishing its archive are separate receipts.
-      const publicationPending=!schedule && r.state==="saved" && text.includes("の完了報告") && !message.includes("予定を終了しました");
+      const completion=r.workflow_kind==="completion"||(!r.workflow_kind&&text.includes("の完了報告"));
+      let message=r.message||r.summary||"受付の状態を確認してください。";
+      const closed=r.workflow_kind==="completion"?r.publication==="closed":message.includes("予定を終了しました");
+      const publicationPending=completion&&r.state==="saved"&&!closed;
+      const elapsed=Date.now()-started;
+      const waiting=elapsed>=240000;
+      if(completion&&r.state==="queued"&&r.dispatch_confirmed)
+        message="受付済みです。保存台帳を照合しています。画面を閉じても処理は続きます。";
+      if(publicationPending&&!message.includes("要確認")){
+        message=waiting?"完了報告は登録済みです。公開・予定終了の確認に時間がかかっています。再送せず、進捗を確認してください。":
+          "完了報告を登録し、履歴を確認しました。アーカイブ公開と予定終了は確認中です。画面を閉じても大丈夫です。";
+      }
       if(!receipt || message!==lastMessage){
         if(receipt)receipt.textContent=message;
         else receipt=bubble(message);
@@ -226,7 +247,7 @@ function confirmation(id,text,check=false){
       if(r.state==="saved" && !publicationPending){
         const art=document.createElement("img");
         art.src="done.webp";art.alt="";art.className="sticker";
-        const done=schedule?"共有ページまで反映できたっす！":"DB保存完了っす！";
+        const done=schedule?"共有ページまで反映できたっす！":completion?"完了報告と公開処理がすべて終わりました。":"DB保存完了っす！";
         receipt.append(document.createElement("br"),document.createTextNode(done),art);
         if(schedule && r.publication==="published" && Array.isArray(r.published_days)){
           for(const day of new Set(r.published_days)){
@@ -242,7 +263,9 @@ function confirmation(id,text,check=false){
       if(r.state==="queued"||r.state==="running"||publicationPending){
         check=schedule||publicationPending||!r.awaiting_dispatch;
         button.textContent=schedule?"共有ページの反映状況を確認":check?"進捗を確認":"クラウド処理を開始";
-        if(check)timer=setTimeout(()=>{if(button.isConnected&&!button.disabled)button.click();},15000);
+        if(check&&!r.dispatch_failed&&(!completion||(!waiting&&!message.includes("要確認")))){
+          checkLater(completion?(publicationPending?6000:elapsed<24000?3000:9000):15000);
+        }
       }
       else if(schedule && r.state==="held"){
         check=false;
@@ -252,8 +275,10 @@ function confirmation(id,text,check=false){
         const active=JSON.parse(sessionStorage.getItem(conversationKey("pending"))||"null");
         if(active?.id===id)sessionStorage.removeItem(conversationKey("pending"));
       }
-    }catch(e){bubble(e.message);check=true;button.textContent="受付結果を確認";}finally{button.disabled=false;}
+    }catch(e){if(active()){bubble(e.message);check=true;button.textContent="受付結果を確認";}}finally{button.disabled=false;}
   };
+  // Restoring a tab can only read back a report. Never replay confirmation.
+  if(check&&text.includes("の完了報告"))checkLater(50);
 }
 let balanceRequest=null, balanceTime=0;
 function renderCredit(r){
