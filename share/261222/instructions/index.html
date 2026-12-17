@@ -1,0 +1,25 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script data-portal-look src="../../../portal/assets/appearance/first-paint.js?v=261216a"></script><title>261222 指示書</title><style>body{font-family:system-ui,sans-serif;margin:0;background:#f1f5f9;color:#172534}main,header{max-width:1050px;margin:auto;padding:16px}a{color:#0755a1}table{border-collapse:collapse;width:100%;background:white}th,td{border:1px solid #cbd5e1;padding:9px;text-align:left;overflow-wrap:anywhere}.scroll{overflow-x:auto}.saved-ledger-status{font-size:.85rem;color:#475569}.card{width:auto!important}h1{font-size:1.3rem}.view-help{font-size:.9rem}.view-nav{display:flex;gap:8px;flex-wrap:wrap}.view-nav>a{display:inline-flex;padding:10px 14px;border:1px solid #93c5fd;border-radius:8px;background:white;color:#0755a1;text-decoration:none}</style><link rel="stylesheet" href="../../../portal/shared-ledger/daily-hallmark-r2.css?v=20261216-photo-basis-r1"><link rel="stylesheet" href="../../../portal/shared-ledger/daily-field-layout-r1.css?v=20261216-photo-basis-r1"><link rel="stylesheet" href="../../../portal/case-note-editor/instruction-memos-r1.css"><link data-portal-look rel="stylesheet" href="../../../portal/assets/appearance/portal.css?v=261216a"></head><body data-share-view="instructions"><header><nav class="view-nav"><a href="../">共有ページに戻る</a><a id="ledger-input-top" href="#">台帳入力</a></nav><h1>指示書</h1><p>閲覧用。変更・追加は新版台帳で入力し、ポータル保存後に反映します。</p></header><main><div id="error" role="alert"></div><div id="content"></div>
+<section aria-labelledby="permanent-note-heading">
+  <h2 id="permanent-note-heading">恒久メモ <button type="button" id="permanent-note-edit" aria-label="恒久メモを編集" hidden>✎</button></h2>
+  <p id="permanent-note-text" style="white-space:pre-wrap"></p>
+  <div id="permanent-note-draft" hidden>
+    <label for="permanent-note-value">恒久メモ</label>
+    <textarea id="permanent-note-value" rows="4" maxlength="10000"></textarea>
+    <button id="permanent-note-save" type="button">保存</button>
+    <button id="permanent-note-cancel" type="button">キャンセル</button>
+  </div>
+  <p id="permanent-note-status" role="status"></p>
+</section>
+
+<section aria-labelledby="next-note-heading">
+  <h2 id="next-note-heading">次回メモ <button type="button" id="next-note-edit" aria-label="次回メモを編集" hidden>✎</button></h2>
+  <p id="next-note-text" style="white-space:pre-wrap"></p>
+  <div id="next-note-draft" hidden>
+    <label for="next-note-value">次回メモ</label>
+    <textarea id="next-note-value" rows="4" maxlength="10000"></textarea>
+    <button id="next-note-save" type="button">保存</button>
+    <button id="next-note-cancel" type="button">キャンセル</button>
+  </div>
+  <p id="next-note-status" role="status"></p>
+</section>
+<script type="module" src="../../../portal/case-note-editor/permanent-preview.js?v=2"></script><script id="permanent-note-data" type="application/json">{"51407812": {"case_id": "4923ba6f-d84a-555f-8d2e-f67ac25b67da", "body": ""}, "51400214": {"case_id": "31b66c79-26f6-44fe-8e08-169873c3f115", "body": ""}, "51404163": {"case_id": "c15b8f17-bb56-52fd-abd2-8cfbbd28f224", "body": ""}, "51410311": {"case_id": "0f2a4116-2d1b-409c-9a89-5c878a2236d3", "body": ""}, "51404162": {"case_id": "1cab8b75-e46e-48e8-9680-c0e5088fa4b7", "body": ""}}</script></main><script id="shared-ledger-config" type="application/json">{"date":"261222","api":"https://evmgsqdrojxppxknrzfk.supabase.co/functions/v1/photo-ledger-v2","cases":[{"cs":"51407812","label":"百谷17～18","base":{"E10":2,"E20":1,"E30":1,"E40":0,"E50":0,"E60":0,"N10":9,"N20":1,"N30":0,"N40":0,"N50":0,"N60":0,"SB":0,"TK":0,"TR":0},"binding":"e2253e5889b4b7afb1133a58d3d2e87df98b7470c66ca68e19bab7a641f0b1a5"},{"cs":"51400214","label":"P百谷49N3～49N4","base":{"E10":0,"E20":0,"E30":0,"E40":0,"E50":0,"E60":0,"N10":3,"N20":0,"N30":0,"N40":0,"N50":0,"N60":0,"SB":0,"TK":3,"TR":0},"binding":"f0a135487b0c738ba33f4f2bb2a4f555c1ffc9a92f64646371a63852c71a0cac"},{"cs":"51404163","label":"白銀　63N5W4～63N9N4","base":{"E10":7,"E20":12,"E30":1,"E40":0,"E50":1,"E60":0,"N10":0,"N20":0,"N30":0,"N40":0,"N50":0,"N60":0,"SB":0,"TK":0,"TR":0},"binding":"31f623cf894f93b90f8f44656f6cac78b7eb7c154942c88738ad32ccae3ad5e7"},{"cs":"51410311","label":"白銀63N5W4N2～63N5W4N3","base":{"E10":0,"E20":2,"E30":0,"E40":0,"E50":0,"E60":0,"N10":37,"N20":0,"N30":0,"N40":0,"N50":0,"N60":0,"SB":66,"TK":0,"TR":0},"binding":"97e769e7192d20e4c33aa8de4c28224e7ac88bbcf474b9a1212a68da2db6992f"},{"cs":"51404162","label":"白銀63N5W3～63N5W4","base":{"E10":15,"E20":4,"E30":1,"E40":0,"E50":0,"E60":0,"N10":0,"N20":1,"N30":0,"N40":0,"N50":0,"N60":0,"SB":0,"TK":0,"TR":0},"binding":"77be75cebe56fcb0e116d5704f0a7bfe6f0747b555480ddb97a5de94ce6d4b2d"}]}</script><script type="module" src="../../../portal/shared-ledger/views.mjs?v=20261216-look-r1"></script></body></html>

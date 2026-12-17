@@ -1,0 +1,25 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script data-portal-look src="../../../portal/assets/appearance/first-paint.js?v=261216a"></script><title>261221 指示書</title><style>body{font-family:system-ui,sans-serif;margin:0;background:#f1f5f9;color:#172534}main,header{max-width:1050px;margin:auto;padding:16px}a{color:#0755a1}table{border-collapse:collapse;width:100%;background:white}th,td{border:1px solid #cbd5e1;padding:9px;text-align:left;overflow-wrap:anywhere}.scroll{overflow-x:auto}.saved-ledger-status{font-size:.85rem;color:#475569}.card{width:auto!important}h1{font-size:1.3rem}.view-help{font-size:.9rem}.view-nav{display:flex;gap:8px;flex-wrap:wrap}.view-nav>a{display:inline-flex;padding:10px 14px;border:1px solid #93c5fd;border-radius:8px;background:white;color:#0755a1;text-decoration:none}</style><link rel="stylesheet" href="../../../portal/shared-ledger/daily-hallmark-r2.css?v=20261216-photo-basis-r1"><link rel="stylesheet" href="../../../portal/shared-ledger/daily-field-layout-r1.css?v=20261216-photo-basis-r1"><link rel="stylesheet" href="../../../portal/case-note-editor/instruction-memos-r1.css"><link data-portal-look rel="stylesheet" href="../../../portal/assets/appearance/portal.css?v=261216a"></head><body data-share-view="instructions"><header><nav class="view-nav"><a href="../">共有ページに戻る</a><a id="ledger-input-top" href="#">台帳入力</a></nav><h1>指示書</h1><p>閲覧用。変更・追加は新版台帳で入力し、ポータル保存後に反映します。</p></header><main><div id="error" role="alert"></div><div id="content"></div>
+<section aria-labelledby="permanent-note-heading">
+  <h2 id="permanent-note-heading">恒久メモ <button type="button" id="permanent-note-edit" aria-label="恒久メモを編集" hidden>✎</button></h2>
+  <p id="permanent-note-text" style="white-space:pre-wrap"></p>
+  <div id="permanent-note-draft" hidden>
+    <label for="permanent-note-value">恒久メモ</label>
+    <textarea id="permanent-note-value" rows="4" maxlength="10000"></textarea>
+    <button id="permanent-note-save" type="button">保存</button>
+    <button id="permanent-note-cancel" type="button">キャンセル</button>
+  </div>
+  <p id="permanent-note-status" role="status"></p>
+</section>
+
+<section aria-labelledby="next-note-heading">
+  <h2 id="next-note-heading">次回メモ <button type="button" id="next-note-edit" aria-label="次回メモを編集" hidden>✎</button></h2>
+  <p id="next-note-text" style="white-space:pre-wrap"></p>
+  <div id="next-note-draft" hidden>
+    <label for="next-note-value">次回メモ</label>
+    <textarea id="next-note-value" rows="4" maxlength="10000"></textarea>
+    <button id="next-note-save" type="button">保存</button>
+    <button id="next-note-cancel" type="button">キャンセル</button>
+  </div>
+  <p id="next-note-status" role="status"></p>
+</section>
+<script type="module" src="../../../portal/case-note-editor/permanent-preview.js?v=2"></script><script id="permanent-note-data" type="application/json">{"51407839": {"case_id": "f5ba1cdd-04d3-4541-a560-589b02c2fd28", "body": ""}, "51407833": {"case_id": "ecce9e2a-6edb-49d7-b340-7be27526dca5", "body": ""}, "51407835": {"case_id": "d18642d2-23c0-4766-8c9b-e6b3e600aeb6", "body": ""}, "51407834": {"case_id": "bacc5848-109e-4c33-a768-4cea5695e1e8", "body": ""}, "51403772": {"case_id": "f66ab383-f739-4b27-9101-3737a31458f1", "body": ""}}</script></main><script id="shared-ledger-config" type="application/json">{"date":"261221","api":"https://evmgsqdrojxppxknrzfk.supabase.co/functions/v1/photo-ledger-v2","cases":[{"cs":"51407839","label":"八ッ川14～15","base":{"E10":null,"E20":null,"E30":null,"E40":null,"E50":null,"E60":null,"N10":null,"N20":null,"N30":null,"N40":null,"N50":null,"N60":null,"SB":null,"TK":null,"TR":null},"binding":"c4f813781f49caf2b528911cbd9c734f3cff6cc4ee280445ca55af27e866c22c"},{"cs":"51407833","label":"八ッ川9～10","base":{"E10":null,"E20":null,"E30":null,"E40":null,"E50":null,"E60":null,"N10":null,"N20":null,"N30":null,"N40":null,"N50":null,"N60":null,"SB":null,"TK":null,"TR":null},"binding":"be682cb9abfde7000140b4e12ee458f105b9cff83778d856278c80b83549b9e0"},{"cs":"51407835","label":"八ッ川10～10N1","base":{"E10":null,"E20":null,"E30":null,"E40":null,"E50":null,"E60":null,"N10":null,"N20":null,"N30":null,"N40":null,"N50":null,"N60":null,"SB":null,"TK":null,"TR":null},"binding":"1ee9f7440a772c0bfa48cf212b304c3553406320be44fe8949b2cec5b9849d7f"},{"cs":"51407834","label":"八ッ川10～11","base":{"E10":null,"E20":null,"E30":null,"E40":null,"E50":null,"E60":null,"N10":null,"N20":null,"N30":null,"N40":null,"N50":null,"N60":null,"SB":null,"TK":null,"TR":null},"binding":"52c4c5fdcda100a74be965953d78448772315656a0fce0831e1ba04f61505745"},{"cs":"51403772","label":"鹿場13E1～13E2","base":{"E10":0,"E20":0,"E30":0,"E40":0,"E50":0,"E60":0,"N10":0,"N20":0,"N30":0,"N40":0,"N50":0,"N60":0,"SB":0,"TK":2,"TR":0},"binding":"0efc2696bdde902c00a0850b047be2a4eeb625c18aa12d40f489eaabcdeb4e66"}]}</script><script type="module" src="../../../portal/shared-ledger/views.mjs?v=20261216-look-r1"></script></body></html>
