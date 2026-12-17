@@ -149,9 +149,49 @@
       "date": "261218",
       "cs": "51401456",
       "binding": "efe57fb5f78ecf3864899f573d0e30a94d05c66889555f3c8c7a992e154c6ebc",
-      "status": "planned",
+      "status": "confirmed",
       "start": "09:00",
       "end": "13:00"
+    },
+    {
+      "date": "261221",
+      "cs": "51407839",
+      "binding": "c4f813781f49caf2b528911cbd9c734f3cff6cc4ee280445ca55af27e866c22c",
+      "status": "planned",
+      "start": "09:00",
+      "end": "11:00"
+    },
+    {
+      "date": "261221",
+      "cs": "51407833",
+      "binding": "be682cb9abfde7000140b4e12ee458f105b9cff83778d856278c80b83549b9e0",
+      "status": "planned",
+      "start": "11:00",
+      "end": "12:00"
+    },
+    {
+      "date": "261221",
+      "cs": "51407835",
+      "binding": "1ee9f7440a772c0bfa48cf212b304c3553406320be44fe8949b2cec5b9849d7f",
+      "status": "planned",
+      "start": "13:00",
+      "end": "14:00"
+    },
+    {
+      "date": "261221",
+      "cs": "51407834",
+      "binding": "52c4c5fdcda100a74be965953d78448772315656a0fce0831e1ba04f61505745",
+      "status": "planned",
+      "start": "14:00",
+      "end": "15:00"
+    },
+    {
+      "date": "261221",
+      "cs": "51403772",
+      "binding": "0efc2696bdde902c00a0850b047be2a4eeb625c18aa12d40f489eaabcdeb4e66",
+      "status": "planned",
+      "start": "15:00",
+      "end": "16:00"
     }
   ]
 }
