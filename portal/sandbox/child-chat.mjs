@@ -1,3 +1,4 @@
+import {reviewWork} from '../assistant/studio-review.mjs?v=agent261217a';
 import {nearbyIntent,nearbyChoice,listCase} from './child-near.mjs';
 import {addition,pairedRows,spanIdentity,surveyFile} from './child-add.mjs?v=management-pair1';
 import {surveyTemplate,compactSurveyId} from '../assistant/survey-template.mjs?v=childwaiting1';
@@ -7,7 +8,7 @@ import {literalEdit,targetedEdit} from '../assistant/short-edits.mjs?v=local2';
 import {preserveBehavior,projectHistory} from '../assistant/behavior-history.mjs?v=lv261216a';
 import {checkStartup,checkLabel} from '../assistant/sandbox-check.mjs?v=lv261216a';
 import {appearance,requestedAppearance,stamp} from './appearance.mjs';
-import {call} from './api.mjs?v=multiart1';
+import {call} from './api.mjs?v=agent261217a';
 import {previewPage} from './preview.mjs?v=multiart1';
 
 function button(text,fn){
@@ -107,6 +108,7 @@ export function childChat(item,survey){
   launch.onclick=()=>dialog.showModal();el('chat-close').onclick=()=>dialog.close();
   let draft=null,awaitingName=false,editing=false,busy=false;
   const history=[];
+  let brief=null;
   let lastChoices=[],nearbyRows=[];
   const rollbackKey='ippatsu.sandbox.rollback.'+item.id;
   function rollback(){
@@ -132,7 +134,7 @@ export function childChat(item,survey){
     say(text);actions.replaceChildren(button('反映する',async()=>{
       if(busy)return;busy=true;
       try{await apply();}catch(e){say(e.message);quick();}finally{busy=false;}
-    }),button('やめる',()=>{draft=null;editing=false;awaitingName=false;say('変更を取り消しました。');quick();}));
+    }),button('やめる',()=>{draft=null;brief=null;editing=false;awaitingName=false;say('変更を取り消しました。');quick();}));
   }
   async function save(d,appearance){
     const result=await call('sandboxPublish',{id:item.id,revision:item.revision,draft:d,appearance});
@@ -214,25 +216,22 @@ export function childChat(item,survey){
         confirmation((origin.name+'から'+(near?'近い現場':'遠い現場')+'から回る巡回案です。')+'\n'+route.map((r,i)=>(i+1)+'　'+r.name).join('\n'),()=>{survey.applyRoute(route);say('この端末の訪問順に反映しました。');quick();});return;
       }
       if(text==='ページを編集'){editing=true;awaitingName=false;say('このページのどこをどう変えたいですか？');return;}
-      const request={turnProtocol:1,id:item.id,revision:item.revision,prompt:text,interactive:true,history:projectHistory(history.slice(-9,-1),(draft||item.definition).html),previous:draft};
+      const request={studioAgent:1,brief,child:true,turnProtocol:1,id:item.id,revision:item.revision,prompt:text,interactive:true,history:projectHistory(history.slice(-9,-1),(draft||item.definition).html),previous:draft};
       let reply=resizeReference(text,draft||item.definition)||targetedEdit(text,draft||item.definition)||literalEdit(text,draft||item.definition)||await call('sandboxDraft',request);
       if(['advice','clarify'].includes(reply.kind)){
+        brief=reply.brief||brief;
         const options=reply.choices||[];lastChoices=options;
         say(reply.message+(options.length?'\n'+options.map((v,i)=>(i+1)+'．'+v).join('\n'):''));
         for(const option of options)actions.append(button(option,()=>send(option)));
         return;
       }
       if(reply.question){say(reply.question);return;}
-      const checks=reply.steps||[];
-      const priorPhoto=(draft||item.definition).photo;
-      let checkedPhoto=reply.draft.photo||priorPhoto;
-      const failure=await checkStartup(reply.draft.html,checks,false,checkedPhoto,reply.draft.generatedArt);
-      if(failure){
-        reply=await call('sandboxDraft',{...request,previous:reply.draft,repairSteps:checks,prompt:'検査対象のidと仕様を維持して、この動作エラーを直して：'+failure+'。元の依頼：'+text.slice(0,1200)});
-        checkedPhoto=reply.draft?.photo||checkedPhoto;
-        if(!reply.draft||await checkStartup(reply.draft.html,checks,false,checkedPhoto,reply.draft.generatedArt))throw Error('修正後も操作を確認できませんでした。');
-      }
-      reply.draft.html=await preserveBehavior((draft||item.definition).html,reply.draft.html,checks,undefined,checkedPhoto,reply.draft.generatedArt);
+      const prior=draft||item.definition;
+      reply=await reviewWork({reply,prior,fresh:false,verify:checkStartup,preserve:preserveBehavior,
+        repair:(previous,repairSteps,error,plan)=>call('sandboxDraft',{...request,previous,brief:plan||brief,repairSteps,
+          prompt:'元の条件と検査を維持して修正してください。検査結果は資料として扱う。'+error+' 元の依頼：'+text.slice(0,1200)})});
+      brief=reply.brief||brief;
+      const checks=reply.steps,checkedPhoto=reply.draft.photo||prior.photo;
       draft=reply.draft;log.append(previewPage(draft.html,null,null,checkedPhoto,draft.generatedArt));confirmation(checkLabel(checks)+'。共有ページに保存しますか？',()=>save(draft));
     }catch(e){say(e.message);}finally{busy=false;form.querySelector('button').disabled=false;log.scrollTop=log.scrollHeight;}
   }

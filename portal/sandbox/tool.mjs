@@ -1,6 +1,6 @@
-import {childChat} from './child-chat.mjs?v=lv261216a';
+import {childChat} from './child-chat.mjs?v=agent261217a';
 import {surveyNavigation} from './survey-navigation.mjs?v=origin1';
-import {call} from './api.mjs?v=multiart1';
+import {call} from './api.mjs?v=agent261217a';
 import {previewPage} from './preview.mjs?v=multiart1';
 import {imageInput} from './image-input.mjs';
 const id=new URLSearchParams(location.search).get('id');
