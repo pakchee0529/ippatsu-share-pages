@@ -1,3 +1,4 @@
+import {fleetCard} from './fleet.mjs?v=261217a';
 import {creditText} from './credit-meter.mjs?v=forest261214b';
 import {screenURL,workspace} from './workspace.mjs?v=forest261214b';
 import {surveyRequest} from './survey-create.mjs';
@@ -332,6 +333,33 @@ const chatWork=workingStatus(document.querySelector('#typing'));
 function nearbyCaseChoices(mode,message){
   return mode==="chat" && message.startsWith("近くの追加候補　");
 }
+function showFleet(box,r){
+  if(!r.fleet?.length&&!r.fleetChange)return;
+  const current=history.at(-1);
+  if(r.fleet?.length)fleetCard(box,r.fleet,day=>{current.fleetDate=day;},(msg,edit)=>{
+    if(!edit)return send(msg);
+    const field=$('#message');
+    if(!field.value.trim())field.value=msg;
+    field.focus();
+  });
+  if(r.fleetChange){
+    const button=document.createElement('button');
+    button.type='button';button.textContent='この配車で反映';
+    button.onclick=async()=>{
+      if(busy||!token||!liveMode)return;
+      busy=true;button.disabled=true;
+      try{
+        const result=await api('fleetApply',{ticket:r.fleetChange});
+        const out=bubble(result.message);
+        history.push({role:'assistant',mode:'chat',content:result.message});
+        saveHistory();showFleet(out,result);
+      }catch(e){bubble(e.message+' 配車案を開いて保存結果を確認してください。');}
+      finally{busy=false;}
+    };
+    box.append(button);
+  }
+  box.scrollIntoView({block:'nearest'});
+}
 async function send(text,action="chat",query=text){if(!text||busy)return;
   if(action==="chat"&&surveyRequest(text)!==null){
     sessionStorage.setItem("ippatsu.survey.createPrompt",text);
@@ -349,6 +377,9 @@ async function send(text,action="chat",query=text){if(!text||busy)return;
   if(selection?.value){query=selection.value;history.at(-1).resolved=query;}
   const turns=history.filter(turn=>!turn.mode||turn.mode===action);
   const messages=turns.slice(-25).map(({role,content,choices,resolved})=>({role,content:resolved?content+"（選択："+resolved+"）":role==="assistant"&&choices?.length&&!numberedChoices(content).length?content+"\n"+choices.map((v,i)=>(i+1)+". "+v).join("\n"):content}));
+  if(last?.fleetDate&&messages.at(-2)?.role==='assistant'){
+    messages.at(-2).content='配車案　'+last.fleetDate+'（選択中）';
+  }
   if(selection?.value)messages.at(-1).content=text+"（直前の候補「"+selection.value+"」）";
   for(const message of messages)message.content=message.content.slice(0,1800);
   while(messages.length>1 && JSON.stringify(messages).length>24000)messages.shift();
@@ -359,6 +390,7 @@ async function send(text,action="chat",query=text){if(!text||busy)return;
     saveHistory();
     if(r.proposal){pending(r.proposal,r.message);confirmation(r.proposal,r.message);}else{
       const box=bubble(r.message,false,r.citations,r.sticker,r.links,r.poleCards);
+      showFleet(box,r);
       if(r.cancelReport)cancelButton(box,r.cancelReport);
       if(r.shortcut==="tools")desk.openMenu();
       if(r.shortcut==="sandbox_create"){
