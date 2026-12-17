@@ -1,0 +1,17 @@
+.forest-day .fleet-summary {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px .85em;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: normal;
+  color: inherit;
+}
+.forest-day .fleet-summary > span { white-space: nowrap; }
+@media (max-width: 1000px) {
+  .forest-day .fleet-summary { font-size: 13px; gap: 2px .8em; }
+}
