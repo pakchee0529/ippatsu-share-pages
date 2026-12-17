@@ -11,12 +11,6 @@
   color: inherit;
 }
 .forest-day .fleet-summary > span { white-space: nowrap; }
-.forest-day .fleet-summary > span:first-child {
-  padding-inline-end: .7em;
-  border-inline-end: 1px solid currentColor;
-  font-weight: 700;
-}
 @media (max-width: 1000px) {
-  .forest-day .fleet-summary { font-size: 13px; gap: 2px .56em; }
-  .forest-day .fleet-summary > span:first-child { padding-inline-end: .52em; }
+  .forest-day .fleet-summary { font-size: 13px; gap: 2px .8em; }
 }

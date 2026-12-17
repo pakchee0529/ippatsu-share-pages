@@ -17,14 +17,12 @@ function nextLink(list, today) {
 }
 
 function vehicleNames(rows) {
-  const names = rows.map(row => row[0]);
-  for (const [first, second, combined] of [
-    ['ボンゴMT', 'ボンゴAT', 'ボンゴMT・AT'],
-    ['高所作業車A', '高所作業車B', '高所作業車A・B'],
-  ]) {
-    const at = names.indexOf(first);
-    if (at >= 0 && names[at + 1] === second) names.splice(at, 2, combined);
-  }
+  const names = rows.map(([name]) => name === '高所作業車A' || name === '高所作業車B' ? '高所作業車' : name);
+  // The planner emits the two standard lifts together. Keep rentals distinct.
+  const lift = names.indexOf('高所作業車');
+  if (lift >= 0 && names[lift + 1] === '高所作業車') names.splice(lift, 2, '高所作業車×2');
+  const at = names.indexOf('ボンゴMT');
+  if (at >= 0 && names[at + 1] === 'ボンゴAT') names.splice(at, 2, 'ボンゴMT・AT');
   return names;
 }
 
@@ -44,15 +42,15 @@ export function mountFleet(list) {
     line.closest('a')?.removeAttribute('aria-description');
     line.remove();
   }
-  function show(link, items, label = '配車') {
+  function show(link, items) {
     line.replaceChildren();
-    for (const text of [label, ...items]) {
+    for (const text of items) {
       const part = document.createElement('span');
       part.textContent = text;
       line.append(part);
     }
     link.querySelector('.forest-row').append(line);
-    link.setAttribute('aria-description', label + '　' + items.join('、'));
+    link.setAttribute('aria-description', '配車　' + items.join('、'));
   }
   async function refresh(force = false) {
     const today = jst(), {token, expires} = session();
@@ -82,17 +80,17 @@ export function mountFleet(list) {
       if (active !== request) return;
       if (today !== jst() || token !== session().token) return refresh(true);
       if (!result.fleet && result.message?.startsWith(date) && result.message.endsWith('の配車用データはまだ登録されていません。')) {
-        return show(link, ['未登録']);
+        return show(link, ['配車未登録']);
       }
       if (result.fleet?.length !== 1 || result.fleet[0].date !== date) throw Error();
       const day = result.fleet[0];
       if (day.gear === '休み') return show(link, ['休み']);
-      if (!day.rows?.length) return show(link, ['確認中']);
+      if (!day.rows?.length) return show(link, ['配車確認中']);
       // Only the first column is a vehicle. Never copy crew names or alternate plans into the page.
       if (!day.rows.every(row => Array.isArray(row) && typeof row[0] === 'string' && row[0])) throw Error();
-      show(link, vehicleNames(day.rows), '配車案');
+      show(link, vehicleNames(day.rows));
     } catch {
-      if (active === request) show(link, ['取得できませんでした']);
+      if (active === request) show(link, ['配車を取得できませんでした']);
     } finally {
       clearTimeout(timeout);
     }
