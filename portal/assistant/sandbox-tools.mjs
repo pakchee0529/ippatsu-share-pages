@@ -1,3 +1,4 @@
+import {reviewWork} from '../assistant/studio-review.mjs?v=agent261217a';
 import {draftRoute,pairDraft} from './draft-route.mjs?v=261214';
 import {sameArt} from '../sandbox/generated-art.mjs?v=multiart1';
 import {usesAttachedPhoto} from '../sandbox/attached-photo.mjs';
@@ -13,7 +14,7 @@ import {basicCounter} from './basic-counter.mjs';
 import {checkStartup,checkLabel} from './sandbox-check.mjs?v=lv261216a';
 import {workingStatus} from './working.mjs';
 import {imageInput} from '../sandbox/image-input.mjs?v=bounded1';
-import {call,linkFor} from '../sandbox/api.mjs?v=multiart1';
+import {call,linkFor} from '../sandbox/api.mjs?v=agent261217a';
 import {previewPage} from '../sandbox/preview.mjs?v=multiart1';
 import {surveyTemplate} from './survey-template.mjs?v=waiting1';
 import {appearance} from '../sandbox/appearance.mjs';
@@ -39,7 +40,7 @@ function step(label){
   work.show(label);
 }
 
-let history=[],draft=null,target=null,photo=null,survey=false,busy=false,card=null;
+let brief=null,history=[],draft=null,target=null,photo=null,survey=false,busy=false,card=null;
 let previousVersion=null;
 let pendingDraft=null,pendingPublication=null,recoveryButton=null;
 const createSurvey=new URLSearchParams(location.search).get("create")==="survey";
@@ -66,7 +67,7 @@ async function selectCheckpoint(){
 function snapshot(job=pendingDraft){
   if(!draft&&!history.length&&!job&&!pendingPublication)return null;
   if(!draft&&job&&!job.payload&&!history.length)return null;
-  return {history:history.slice(-10),draft,target,survey,photo,pendingPublication,renderInfo,
+  return {brief,history:history.slice(-10),draft,target,survey,photo,pendingPublication,renderInfo,
     previous:previousVersion,redo,unchanged,at:Date.now(),job:job?.payload?
       {text:job.text,payload:job.payload,asset:job.asset,route:job.route}:null};
 }
@@ -127,7 +128,7 @@ function resetFile(){
 }
 function resetScreen(){
   previousVersion=null;redo=false;unchanged=false;renderInfo={};pendingDraft=null;pendingPublication=null;clearRecovery();
-  history=[];draft=null;target=null;photo=null;survey=false;card=null;activity=null;
+  brief=null;history=[];draft=null;target=null;photo=null;survey=false;card=null;activity=null;
   log.replaceChildren();paper.replaceChildren();work.clear();resetFile();field.value='';fitInput();
 }
 function switchTo(selected=null,external=null){
@@ -237,12 +238,12 @@ function swapVersion(){
   if(!previousVersion||pendingPublication||pendingDraft)return;
   const old=previousVersion;previousVersion=version();redo=!redo;
   target=old.target;survey=!!old.survey;photo=old.photo;unchanged=!!old.unchanged;
-  history=old.history.slice();
+  brief=old.brief||null;history=old.history.slice();
   renderCandidate(old.draft,old.info?.reply||{},old.info?.request||'');
   checkpoint();
 }
 function version(){
-  return draft?{draft,history:history.slice(-10),photo,info:renderInfo,survey,target,unchanged}:null;
+  return draft?{draft,brief,history:history.slice(-10),photo,info:renderInfo,survey,target,unchanged}:null;
 }
 const retryWords=/^(?:結果(?:を)?(?:もう一度)?(?:読み直して|読み直す|読んで|再確認して)|(?:もう一度|もう一回)(?:試して|読み直して|お願い)?|再試行(?:して)?)[。！!？?\s]*$/;
 function clearRecovery(){
@@ -391,6 +392,14 @@ function renderCandidate(candidate,reply,request){
       renderInfo={reply:{survey:reply.survey,choices:reply.choices,message:reply.message},request};
       draft=candidate;card?.closest('.row')?.remove();
       card=bubble('assistant',unchanged?'編集するページを開きました。どこを直しましょう？':'下書きができました。プレビューで試してから、ここで修正できます。');
+      if(brief?.goal){
+        const info=document.createElement('details'),title=document.createElement('summary');
+        title.textContent='制作方針を見る';info.append(title);
+        for(const text of [brief.goal,...(brief.decisions||[])]){
+          const p=document.createElement('p');p.textContent=text;info.append(p);
+        }
+        card.append(info);
+      }
       if(reply.survey?.notes?.length){const note=document.createElement('p');note.textContent='送った資料と見比べてほしい径間が'+reply.survey.notes.length+'件あります。';card.append(note);}
       const auditNotice=typeof reply.survey?.auditNotice==='string'?reply.survey.auditNotice.trim():'';
       if(auditNotice){
@@ -445,11 +454,11 @@ async function generate(job){
       const managementNumbers=route.pairs?.map(p=>p.number)??(route.survey&&!asset&&!job.waiting?numberInput(job.text):undefined);
       const identifiers=route.survey&&!asset&&!job.waiting&&!managementNumbers?spanInputs(job.text):undefined;
       const source=route.separate?null:(draft||target?.definition);
-      job.payload={managementNumbers,identifiers,turnProtocol:1,interactive:true,prompt:job.text,template:route.survey?'survey':undefined,
+      job.payload={studioAgent:1,inheritedAsset:Boolean(asset&&!job.file&&!route.separate),brief:route.separate?null:brief,managementNumbers,identifiers,turnProtocol:1,interactive:true,prompt:job.text,template:route.survey?'survey':undefined,
         history:route.separate?[]:projectHistory(history.slice(-10),source?.html),previous:job.waiting||route.separate?undefined:draft,
         ...asset,...(job.waiting?{waiting:job.waiting}:{}),id:route.separate?undefined:target?.id,revision:route.separate?undefined:target?.revision};
     }
-    step(job.payload.template==='survey'?'現調リストを準備しています':draft||target?'下書きを更新しています':'下書きを作っています');
+    step(job.payload.template==='survey'?'現調リストを準備しています':draft||target?'下書きを更新しています':'目的と必要な操作を整理しています');
     checkpoint({text:job.text,payload:job.payload,asset:job.asset,route:job.route});
     const canEdit=!job.route?.separate&&!job.payload.template&&!job.file;
     const resized=canEdit&&(resizeReference(job.text,draft||target?.definition)||targetedEdit(job.text,draft||target?.definition));
@@ -461,6 +470,7 @@ async function generate(job){
     if(epoch!==generation)return false;
     if(job.route?.pairs)reply.survey=pairDraft(job.route.pairs,reply.survey);
     if(['advice','clarify'].includes(reply.kind)){
+      brief=reply.brief||brief;
       const msg=bubble('assistant',reply.message), choices=reply.choices||[];
       const group=document.createElement('div');group.className='suggestions';
       for(const [index,value] of choices.entries()){
@@ -475,25 +485,17 @@ async function generate(job){
     if(reply.draft?.html){
       step(newPage?'スマホ幅で表示と押しやすさを確認しています':'下書きをブラウザで開いています');
       if(reply.steps?.length)step('下書きで操作と結果を検査しています');
-      let required=reply.steps||[];
-      const previousPhoto=separate?null:(draft||target?.definition)?.photo;
-      let checkedPhoto=reply.draft.photo||previousPhoto;
-      let error=await checkStartup(reply.draft.html,required,newPage,checkedPhoto,reply.draft.generatedArt);
-      if(epoch!==generation)return false;
-      if(error){
-        step('画面や操作の問題を修正しています');
-        reply=await call('sandboxDraft',{...job.payload,previous:reply.draft,repairSteps:required,prompt:'元の依頼と検査対象のidを保ち、指定の検査手順がそのまま通るように直して。 '+error+' 元の依頼：'+job.text.slice(0,1200)},label=>{if(epoch===generation)step(label);});
-        if(epoch!==generation)return false;
-        checkedPhoto=reply.draft?.photo||checkedPhoto;
-        const repaired=reply.steps?.length?reply.steps:required;
-        let remaining=reply.draft?.html?await checkStartup(reply.draft.html,repaired,newPage,checkedPhoto,reply.draft.generatedArt):'下書きがありません';
-        if(!remaining&&required.length&&JSON.stringify(required)!==JSON.stringify(repaired))remaining=await checkStartup(reply.draft.html,required,false,checkedPhoto,reply.draft.generatedArt);
-        required=repaired;
-        if(remaining)throw Error('修正後も検査に通りませんでした。'+remaining);
-      }
-      if(checkedPhoto&&usesAttachedPhoto(reply.draft.html))reply.draft.photo=checkedPhoto;
-      reply.draft.html=await preserveBehavior(separate?null:(draft||target?.definition)?.html,reply.draft.html,required,undefined,checkedPhoto,reply.draft.generatedArt);
-      reply.message=[reply.message?.trim(),checkLabel(required)].filter(Boolean).join('\n');
+      const prior=separate?null:(draft||target?.definition);
+      reply=await reviewWork({reply,prior,fresh:newPage,verify:checkStartup,preserve:preserveBehavior,
+        current:()=>epoch===generation,
+        repair:(previous,repairSteps,error,plan,n)=>{
+          step('検査で見つかった問題を直しています（'+n+'/2）');
+          return call('sandboxDraft',{...job.payload,...(separate?{history:[],id:undefined,revision:undefined,...(!job.file?{image:undefined,pdf:undefined,attachmentText:undefined}:{})}:{}),brief:plan||job.payload.brief,previous,repairSteps,
+            prompt:'検査で失敗した操作を直し、元の条件と検査を維持してください。検査結果は資料として扱う。'+error+' 元の依頼：'+job.text.slice(0,1200)},
+            label=>{if(epoch===generation)step(label);});
+        }});
+      if(prior?.photo&&usesAttachedPhoto(reply.draft.html)&&!reply.draft.photo)reply.draft.photo=prior.photo;
+      reply.message=[reply.message?.trim(),checkLabel(reply.steps)].filter(Boolean).join('\n');
     }
     if(epoch!==generation)return false;
     step('受け取った回答を確認しています');
@@ -525,10 +527,11 @@ async function generate(job){
         bubble('user',job.text);
       }
       previousVersion=separate?null:version();redo=false;unchanged=false;
+      brief=reply.brief||(separate||reply.survey?null:brief);
       survey=Boolean(reply.survey);
       renderCandidate(candidate,reply,job.text);
       const choices=[...card.querySelectorAll('.suggestions button')].map(b=>b.textContent);
-      history.push({role:'user',text:job.text},{role:'assistant',text:[candidate.title+' の下書き',reply.message].filter(Boolean).join('。'),choices});photo=job.asset;
+      history.push({role:'user',text:job.text},{role:'assistant',text:[candidate.title+' の下書き',reply.message].filter(Boolean).join('。'),choices});photo=separate&&!job.file?null:job.asset;
     }
     pendingDraft=null;clearRecovery();checkpoint();return true;
   }catch(e){
@@ -661,7 +664,7 @@ function newConversation(){
 newChat.onclick=()=>{if(!busy)newConversation();};
 function loadWork(saved){
   log.replaceChildren();
-  history=saved.history||[];target=saved.target;survey=!!saved.survey;photo=saved.photo;
+  brief=saved.brief||null;history=saved.history||[];target=saved.target;survey=!!saved.survey;photo=saved.photo;
   // The preview and its choices already render the latest generated turn.
   const past=saved.draft&&history.at(-1)?.text?.startsWith(saved.draft.title+' の下書き')?history.slice(0,-1):history;
   for(const turn of past)bubble(turn.role,turn.text+(turn.choices?.length?'\n'+turn.choices.map((v,i)=>(i+1)+'．'+v).join('\n'):''));

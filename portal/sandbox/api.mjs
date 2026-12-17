@@ -62,7 +62,8 @@ export async function call(action,data={},onStep){
    result=await res.json();
  }
  if(action==='sandboxDraft' && result.draft && usesAttachedPhoto(result.draft.html)){
-   const source=data.image||previousPhoto||(data.id && (await call('sandboxGet',{id:data.id})).definition.photo);
+   const source=result.kind==='newDraft'?(data.inheritedAsset?null:data.image):
+     data.image||previousPhoto||(data.id && (await call('sandboxGet',{id:data.id})).definition.photo);
    if(!source)throw Error('このページに表示する写真を添付してください。');
    result.draft.photo=await preparePhoto(source);
  }
