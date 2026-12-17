@@ -1,6 +1,7 @@
 .forest-day .fleet-summary {
   grid-column: 1 / -1;
   display: flex;
+  justify-content: flex-end;
   align-items: baseline;
   flex-wrap: wrap;
   gap: 2px .85em;
