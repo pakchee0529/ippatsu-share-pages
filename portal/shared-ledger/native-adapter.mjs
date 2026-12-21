@@ -26,7 +26,15 @@ export function fromNative(native,source,revision,seed){
  const base=source.planned;if(native&&(native.schema!=='ippatsu-photo-ledger/v2'||native.id!==source.case_id||native.case?.case_id!==source.case_id||Object.entries(base).some(([c,n])=>native.case.original_planned?.[c]!==n)))throw Error('保存済み台帳の案件・付託基準が一致しません。元データは保持しています');
  if(native?.ledger_ui_v3){const ui=clone(native.ledger_ui_v3);if(Object.hasOwn(ui,'designNo')&&ui.designNo!==(native.case?.design_no??''))throw Error('設計番号の保存値と入力欄が一致しません。会社の径間名・設計番号の修正で確認してください。');if(!Object.hasOwn(ui,'designNo'))ui.designNo=native.case?.design_no??'';if(!Object.hasOwn(ui,'clearanceM'))ui.clearanceM=native.clearanceM??null;if(!Array.isArray(ui.selected)){ui.selectionCompatibility={original:clone(ui.selected??null)};ui.selected=normalizedSelection(native,['BA',...codes,'US','DF','SL','HL','BV','RT','FR']);if(ui.selectionCompatibility.original!==false)ui.migrationWarnings=[...(ui.migrationWarnings||[]),'旧形式の選択状態を保存済み入力から復元しました。内容を確認してください'];}projectUI(ui,base,source.case_id,{mode:'read'});ui.revision=revision;return ops.ensureVineSlots(ui);}
  const ui=seed();ui.schema=UI_SCHEMA;ui.trialId=source.case_id;ui.revision=revision;ui.designNo=normalizeDesignNumber(source.design_no)??'';
- if(!native)return ui;
+ if(!native){
+   const labels={DF:'倒木実費',SL:'傾斜木実費',HL:'吊り切り実費',BV:'高所作業車',RT:'ラフター'};
+   for(const code of new Set(Array.isArray(source.expenseCodes)?source.expenseCodes:[])){
+     if(!Object.hasOwn(labels,code))continue;
+     if(!ui.selected.includes(code))ui.selected.push(code);
+     if(!ui.special[code].length)ui.special[code].push({id:'futaku-'+code,label:labels[code],photos:[]});
+   }
+   return ui;
+ }
  ui.selected=normalizedSelection(native,['BA',...codes,'US','DF','SL','HL','BV','RT','FR']);if(!Array.isArray(native.selected)){ui.selectionCompatibility={original:clone(native.selected??null)};if(native.selected!==false)ui.migrationWarnings.push('旧形式の選択状態を保存済み入力から復元しました。内容を確認してください');}
  for(const r of ui.records){const n=native.case.planned?.[r.code];r.mode=n===base[r.code]?'unchanged':'replace';r.revised=r.mode==='replace'?n:null;const explicit=native.share_quantity_adjustments?.additional;if(Object.hasOwn(explicit||{},r.code))r.additional=explicit[r.code];else if(/^[EN]/.test(r.code))r.additional=Math.max(0,(native.cuts?.[r.code]||[]).reduce((n,p)=>n+p.count,0)-(n??0));}
  for(const c of ['BA','TK','TR','SB'])if(native.pairs?.[c]?.length)ui.pairs[c]=native.pairs[c].map((p,i)=>({...clone(p),id:p.id||c+'-saved-'+i,width:p.width??null,height:p.height??null}));
