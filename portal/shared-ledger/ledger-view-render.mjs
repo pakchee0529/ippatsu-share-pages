@@ -99,7 +99,7 @@ export function instructionPhotoPlan(document, records) {
     if (rows.length) result.push({code:record.code, name:label(record.code), kind:'cuts', rows, record});
   }
   pair('TK', '竹伐採前後'); pair('TR', 'つる伐採前後'); pair('SB', '柴伐採前後');
-  const names = {US:'運搬',DF:'伐採実費',SL:'斜面木実費',HL:'吊り切り実費',BV:'高所作業車',RT:'ラフター',FR:'その他（自由記述）'};
+  const names = {US:'運搬',DF:'倒木実費',SL:'傾斜木実費',HL:'吊り切り実費',BV:'高所作業車',RT:'ラフター',FR:'その他（自由記述）'};
   const codes = ['US','DF','SL','HL','BV','RT','FR'];
   for (const code of Object.keys(ui.special || {})) if (!codes.includes(code)) codes.push(code);
   for (const code of codes) {
