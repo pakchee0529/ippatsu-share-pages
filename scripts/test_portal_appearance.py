@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest
 
 from generate_portal import build_html
-from portal_appearance import LOOK_VERSION, VIEW_VERSION, appearance_head, live_appearance, top_appearance
+from portal_appearance import LOOK_VERSION, SHORTCUTS_VERSION, VIEW_VERSION, appearance_head, live_appearance, top_appearance
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -26,7 +26,7 @@ class FirstPaint(unittest.TestCase):
         for page in (html, (ROOT / "portal/index.html").read_text("utf8")):
             self.check_head(page, './')
             self.assertEqual(top_appearance(page), page)
-            self.assertIn(f'field-shortcuts.js?v={LOOK_VERSION}', page)
+            self.assertIn(f'field-shortcuts.js?v={SHORTCUTS_VERSION}', page)
 
     def test_daily_reapply_preserves_data(self):
         for prefix in ("../../portal/", "../../../portal/"):

@@ -104,7 +104,7 @@
     card.classList.add('forest-day');
     link.dataset.workDay = [year, month.padStart(2,'0'), day.padStart(2,'0')].join('-');
   }
-  import('./today-fleet.mjs?v=261217b').then(({mountFleet}) => mountFleet(list))
+  import('./today-fleet.mjs?v=261222a').then(({mountFleet}) => mountFleet(list))
     .catch(() => { /* Keep daily links usable even when the optional module is offline. */ });
 })();
 if (document.querySelector('.portal-header')) import('./appearance/portal.mjs?v=261216a').catch(() => {});

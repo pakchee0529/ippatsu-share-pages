@@ -2,6 +2,7 @@
 import re
 
 LOOK_VERSION = "261216a"
+SHORTCUTS_VERSION = "261222a"
 VIEW_VERSION = "20261216-look-r1"
 
 
@@ -26,7 +27,7 @@ def appearance_head(html, prefix):
 
 def top_appearance(html):
     html = re.sub(r'(src="\./assets/field-shortcuts\.js\?v=)[\w-]+(")',
-                  lambda m: m[1] + LOOK_VERSION + m[2], html)
+                  lambda m: m[1] + SHORTCUTS_VERSION + m[2], html)
     return appearance_head(html, "./")
 
 

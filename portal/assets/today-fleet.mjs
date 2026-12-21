@@ -1,29 +1,45 @@
-import {account, accountEndpoint} from '../account/session.mjs';
-
+const endpoint = 'https://evmgsqdrojxppxknrzfk.supabase.co/functions/v1/portal-fleet';
 const jst = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
-function session() {
-  const profile = account(); // Drop expired portal logins while preserving standalone PIN sessions.
-  const token = sessionStorage.getItem('ippatsu.chat.session');
-  return {token, expires: profile && token === profile.token ? Date.parse(profile.expires) : Infinity};
+const names = new Map([
+  ['lift','高所作業車'], ['lift22','22m高所作業車'], ['crane','2tユニック'],
+  ['dump','2tダンプ'], ['mini','軽ダンプ'], ['mt','ボンゴMT'], ['at','ボンゴAT'],
+  ['silver','ハイゼット銀'], ['white','ハイゼット白'],
+]);
+const unavailable = '配車を取得できませんでした';
+const states = new Map([['missing','配車未登録'], ['off','休み'], ['pending','配車確認中'],
+                         ['unavailable',unavailable]]);
+
+export function labels(day) {
+  if (states.has(day?.state)) return [states.get(day.state)];
+  const codes = day?.vehicles;
+  if (!Array.isArray(codes) || !codes.length || codes.length > 10) return [unavailable];
+  const counts = new Map();
+  for (const code of codes) {
+    const n = (counts.get(code) || 0) + 1;
+    if (!names.has(code) || n > (code === 'lift' ? 2 : 1)) return [unavailable];
+    counts.set(code,n);
+  }
+  const items = [];
+  for (const [code, name] of names) {
+    if (!counts.has(code)) continue;
+    if (code === 'mt' && counts.has('at')) {
+      counts.delete('at');
+      items.push('ボンゴMT・AT');
+    } else items.push(name + (counts.get(code) === 2 ? '×2' : ''));
+  }
+  return items;
 }
 
-function nextLink(list, today) {
-  const links = [...list.querySelectorAll('.forest-day a.btn[data-work-day]')]
-    .filter(link => link.dataset.workDay >= today)
-    .sort((a,b) => a.dataset.workDay.localeCompare(b.dataset.workDay));
-  const day = links[0]?.dataset.workDay;
-  if (!day || day === links[1]?.dataset.workDay) return;
-  if (links[0].getAttribute('href') === '../share/' + day.replaceAll('-','').slice(2) + '/') return links[0];
-}
-
-function vehicleNames(rows) {
-  const names = rows.map(([name]) => name === '高所作業車A' || name === '高所作業車B' ? '高所作業車' : name);
-  // The planner emits the two standard lifts together. Keep rentals distinct.
-  const lift = names.indexOf('高所作業車');
-  if (lift >= 0 && names[lift + 1] === '高所作業車') names.splice(lift, 2, '高所作業車×2');
-  const at = names.indexOf('ボンゴMT');
-  if (at >= 0 && names[at + 1] === 'ボンゴAT') names.splice(at, 2, 'ボンゴMT・AT');
-  return names;
+function nextLinks(list, today) {
+  const byDate = new Map();
+  for (const link of list.querySelectorAll('.forest-day a.btn[data-work-day]')) {
+    const {workDay} = link.dataset;
+    if (workDay < today) continue;
+    const expected = '../share/' + workDay.replaceAll('-','').slice(2) + '/';
+    if (link.getAttribute('href') !== expected || byDate.has(workDay)) return [];
+    byDate.set(workDay, link);
+  }
+  return [...byDate].sort(([a], [b]) => a.localeCompare(b)).slice(0, 2);
 }
 
 export function mountFleet(list) {
@@ -32,18 +48,19 @@ export function mountFleet(list) {
   css.href = new URL('./today-fleet.css?v=261217b', import.meta.url).href;
   document.head.append(css);
 
-  const line = document.createElement('span');
-  line.className = 'fleet-summary';
-  let active, timer, lastDay, lastToken, lastRead = 0;
+  let active, timer, lastDay, lastRead = 0;
   function clear() {
     active?.abort();
     active = null;
     clearTimeout(timer);
-    line.closest('a')?.removeAttribute('aria-description');
-    line.remove();
+    for (const line of list.querySelectorAll('.fleet-summary')) {
+      line.closest('a')?.removeAttribute('aria-description');
+      line.remove();
+    }
   }
   function show(link, items) {
-    line.replaceChildren();
+    const line = document.createElement('span');
+    line.className = 'fleet-summary';
     for (const text of items) {
       const part = document.createElement('span');
       part.textContent = text;
@@ -52,51 +69,45 @@ export function mountFleet(list) {
     link.querySelector('.forest-row').append(line);
     link.setAttribute('aria-description', '配車　' + items.join('、'));
   }
-  async function refresh(force = false) {
-    const today = jst(), {token, expires} = session();
-    if (!force && today === lastDay && token === lastToken && Date.now() - lastRead < 30000) return;
+  async function refresh() {
+    const today = jst();
+    if (today === lastDay && Date.now() - lastRead < 30000) return;
     clear();
+    if (document.hidden) { lastDay = null; return; }
     lastDay = today;
-    lastToken = token;
     lastRead = Date.now();
     const midnight = Date.parse(today + 'T00:00:00+09:00') + 86400000;
-    timer = setTimeout(() => refresh(true), Math.min(midnight, expires) - Date.now() + 100);
-    const link = nextLink(list, today);
-    if (!link || !token) return;
-    if (document.hidden) { lastDay = null; return; }
-    const date = link.dataset.workDay;
+    timer = setTimeout(refresh, midnight - Date.now() + 100);
+    const links = nextLinks(list, today);
+    if (!links.length) return;
     const request = new AbortController();
     active = request;
     const timeout = setTimeout(() => request.abort(), 12000);
     try {
-      const response = await fetch(accountEndpoint.replace('portal-account', 'ippatsu-assistant'), {
-        method: 'POST', cache: 'no-store', signal: request.signal,
-        headers: {'Content-Type':'application/json', 'x-ippatsu-session':token},
-        body: JSON.stringify({action:'chat', messages:[{role:'user', content:date+'の配車案'}]}),
+      const response = await fetch(endpoint, {
+        cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer', signal:request.signal,
       });
-      if (active !== request || response.status === 401) return;
       if (!response.ok) throw Error();
-      const result = await response.json();
+      const {days} = await response.json();
       if (active !== request) return;
-      if (today !== jst() || token !== session().token) return refresh(true);
-      if (!result.fleet && result.message?.startsWith(date) && result.message.endsWith('の配車用データはまだ登録されていません。')) {
-        return show(link, ['配車未登録']);
+      if (today !== jst()) return refresh();
+      if (!Array.isArray(days) || days.length > 2) throw Error();
+      for (const [date,link] of links) {
+        const matches = days.filter(day => day?.date === date);
+        // Never attach a different day's fleet when the published TOP changed.
+        if (matches.length === 1) show(link, labels(matches[0]));
       }
-      if (result.fleet?.length !== 1 || result.fleet[0].date !== date) throw Error();
-      const day = result.fleet[0];
-      if (day.gear === '休み') return show(link, ['休み']);
-      if (!day.rows?.length) return show(link, ['配車確認中']);
-      // Only the first column is a vehicle. Never copy crew names or alternate plans into the page.
-      if (!day.rows.every(row => Array.isArray(row) && typeof row[0] === 'string' && row[0])) throw Error();
-      show(link, vehicleNames(day.rows));
     } catch {
-      if (active === request) show(link, ['配車を取得できませんでした']);
+      if (active === request) {
+        lastDay = null;
+        for (const [,link] of links) show(link, [unavailable]);
+      }
     } finally {
       clearTimeout(timeout);
     }
   }
   window.addEventListener('pagehide', () => { clear(); lastDay = null; });
-  window.addEventListener('pageshow', () => refresh());
+  window.addEventListener('pageshow', refresh);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
   refresh();
 }
