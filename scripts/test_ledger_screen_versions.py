@@ -66,6 +66,10 @@ class ScreenVersions(unittest.TestCase):
             views.validate_asset_generation(out)
             for filename, needle in (
                 ('input.html', 'input-bootstrap.mjs?v=' + views.INPUT_VERSION),
+                ('sw.js', 'ledger-view-model.mjs?v=' + views.BUSH_VIEW_VERSION),
+                ('views.mjs', 'ledger-view-render.mjs?v=' + views.BUSH_VIEW_VERSION),
+                ('ledger-view-render.mjs', 'read-model.mjs?v=' + views.BUSH_VIEW_VERSION),
+                ('read-model.mjs', 'ledger-view-model.mjs?v=' + views.BUSH_VIEW_VERSION),
                 ('sw.js', 'ippatsu-shared-ledger-' + views.INPUT_VERSION),
                 ('sw.js', 'guard-actual.mjs?v=' + views.INPUT_VERSION),
                 ('sw.js', 'daily-field-layout-r1.css?v=' + views.ASSET_VERSION),

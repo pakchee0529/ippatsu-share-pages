@@ -83,9 +83,37 @@ export function designText(document,sourceDesign=null){return (document?document
 // Display boundary only: sourceCode's 1..999cm contract, no saved-data conversion.
 function sourceDiameter(value){if(typeof value==='number')return Number.isInteger(value)&&value>0&&value<=999?value:null;if(typeof value==='string'&&/^\d{1,3}$/.test(value)){const n=Number(value);return n>0&&n<=999?n:null;}return null;}
 const cutShape=cut=>cut==='根'?'circle':['枝','芯'].includes(cut)?'square':undefined;
+// Display the saved result, not a second calculation from the photo dimensions.
+// "None" uses a zero correction internally. It is a field change, not a revised order.
+function bushReduction(r,op) {
+  if (r.code!=='SB') return;
+  const before=Object.hasOwn(r,'effectiveInitial') ? r.effectiveInitial : r.initial;
+  const after=r.mode==='replace' ? r.revised : r.initial;
+  if (!Number.isSafeInteger(before) || !Number.isSafeInteger(after) || after<0 || after>=before) return;
+  const none=op.none?.SB===true;
+  if (none && after!==0) return;
+  const prior=none ? before : (op.corrections?.SB ?? before);
+  if (!Number.isSafeInteger(prior) || after>=prior) return;
+  return {type:'変更',category:label('SB'),text:show(prior)+unit('SB')+'→'+show(after)+unit('SB')};
+}
 function operationGroups(p){const ui=ledgerUI(p.document),op=ui.quantityOperations,out=[];
-for(const r of order(p.records)){const c=r.code;if(Object.hasOwn(op.baseCorrections||{},c))out.push({type:'修正',category:label(c),text:show(r.initial)+unit(c)+' を '+show(op.baseCorrections[c])+unit(c)+' に置換（以後の元数）'});if(Object.hasOwn(op.directChanges||{},c)){const before=r.effectiveInitial??r.initial,n=op.directChanges[c];if(n!==before)out.push({type:'変更',category:label(c),text:show(before)+unit(c)+'→'+show(n)+unit(c)});}}
-for(const r of order(p.records)){const n=op.corrections[r.code];if(Object.hasOwn(op.corrections,r.code)&&n!==r.initial)out.push({type:'元の予定訂正',category:label(r.code),text:show(r.initial)+unit(r.code)+'→'+show(n)+unit(r.code)});}
+for(const r of order(p.records)){
+  const c=r.code;
+  if(Object.hasOwn(op.baseCorrections||{},c)){
+    out.push({type:'修正',category:label(c),text:show(r.initial)+unit(c)+' を '+show(op.baseCorrections[c])+unit(c)+' に置換（以後の元数）'});
+  }
+  const reduction=bushReduction(r,op);
+  if(reduction)out.push(reduction);
+  else if(Object.hasOwn(op.directChanges||{},c)){
+    const before=r.effectiveInitial??r.initial,n=op.directChanges[c];
+    if(n!==before)out.push({type:'変更',category:label(c),text:show(before)+unit(c)+'→'+show(n)+unit(c)});
+  }
+}
+for(const r of order(p.records)){
+  const n=op.corrections[r.code];
+  if(!(r.code==='SB' && op.none?.SB===true) && Object.hasOwn(op.corrections,r.code) && n!==r.initial)
+    out.push({type:'元の予定訂正',category:label(r.code),text:show(r.initial)+unit(r.code)+'→'+show(n)+unit(r.code)});
+}
 for(const code of Object.keys(ui.details))for(const row of ui.details[code]){if(row.changeFrom)out.push({type:'変更',category:label(code),treeChange:{before:{cut:row.changeFrom.cut,shape:cutShape(row.changeFrom.cut),species:names[row.changeFrom.species],diameter:sourceDiameter(row.changeFrom.size),count:row.count},after:row.targetNone===true?{none:true}:{cut:row.targetCut||(code[0]==='N'?'根':'枝'),shape:cutShape(row.targetCut||(code[0]==='N'?'根':'枝')),species:names[row.species],diameter:row.diameter,count:row.count}}});else if(row.kind==='changed')out.push({type:'変更（旧記録）',category:label(row.oldCode||code),text:'旧内訳を保持：'+show(row.oldDiameter)+'→'+show(row.diameter)+' / '+show(row.count)+'本'});}
 for(const r of order(p.records)){if(!(r.additional>0))continue;const tree=/^[EN]/.test(r.code),items=tree?additionalDetails(p,r):[];out.push({type:'追加',category:label(r.code),count:r.additional,unit:unit(r.code),items,missing:tree?Math.max(0,r.additional-items.reduce((a,b)=>a+b.count,0)):0,auto:tree&&(ui.details?.[r.code]||[]).some(x=>x.kind==='added'&&!x.changeFrom&&x.allocationGenerated),...(r.code==='SB'?additionalBushDimensions(p,r):{dimensions:''})});}
 return out;}

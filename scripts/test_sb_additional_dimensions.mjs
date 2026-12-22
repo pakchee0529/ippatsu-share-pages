@@ -67,3 +67,14 @@ for(const operations of [false,true]){
  }
 }
 console.log('Daily/instructions render: 16 cases, input unchanged');
+
+for (const final of [0,20]) {
+  const reduced=make(30,final?[pair(10,2)]:[],0,true);
+  Object.assign(reduced.records[0],{mode:'replace',revised:final});
+  if(!final){
+    reduced.document.ledger_ui_v3.selected=[];
+    reduced.document.ledger_ui_v3.quantityOperations={version:1,none:{SB:true},corrections:{SB:0}};
+  }
+  const rendered=view(reduced,'daily').find(x=>x.className==='activity');
+  assert.equal(rendered.textContent,'変更柴　30㎡→'+final+'㎡');
+}

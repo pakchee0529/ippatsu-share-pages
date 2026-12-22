@@ -6,9 +6,9 @@ import {attachEntranceLinks} from './daily-entrance.mjs?v=20261216-photo-basis-r
 import {attachCorrectionEditor} from './correction-editor.mjs?v=20261216-photo-basis-r1';
 const assetVersion=new URL(import.meta.url).searchParams.get('v')||'';
 import {config} from './config.mjs?v=20261216-photo-basis-r1';
-import {loadDay,applyCard,CODES} from './read-model.mjs?v=20261216-photo-basis-r1';
-import {normalizeProjection} from './ledger-view-model.mjs?v=20261216-photo-basis-r1';
-import {renderProjection} from './ledger-view-render.mjs?v=20261216-photo-basis-r1';
+import {loadDay,applyCard,CODES} from './read-model.mjs?v=20261222-bush-r1';
+import {normalizeProjection} from './ledger-view-model.mjs?v=20261222-bush-r1';
+import {renderProjection} from './ledger-view-render.mjs?v=20261222-bush-r1';
 let refreshNumber=0,published;
 function submissionDesign(document) {
   try { return documentDesignNumber(document); } catch { return null; }
