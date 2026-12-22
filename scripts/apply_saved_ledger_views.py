@@ -14,6 +14,7 @@ ASSET_VERSION='20261216-photo-basis-r1'
 # The input guard was released separately from the daily views. Keep each
 # asset pinned, including the version in transitive imports and the offline shell.
 INPUT_VERSION = '20261216-input-look-r1'
+BUSH_VIEW_VERSION = '20261222-bush-r1'
 INPUT_MODULES = frozenset({'input-bootstrap.mjs', 'input.mjs', 'guard-actual.mjs', 'construction-fields.mjs', 'construction-fields.css'})
 
 
@@ -21,6 +22,8 @@ def _check_asset_version(ref):
     path, separator, query = ref.partition('?')
     name = path.removeprefix('./')
     version = INPUT_VERSION if name in INPUT_MODULES else ASSET_VERSION
+    if name in {'ledger-view-model.mjs', 'ledger-view-render.mjs', 'read-model.mjs'}:
+        version = BUSH_VIEW_VERSION
     if name == 'views.mjs':
         version = VIEW_VERSION
     if '/' in name or '\\' in name or not separator or query != 'v=' + version:

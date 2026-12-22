@@ -1,5 +1,5 @@
 import {normalizeDesignNumber} from './design-number.mjs?v=20261216-photo-basis-r1';
-import {additionalBushDimensions} from './ledger-view-model.mjs?v=20261216-photo-basis-r1';
+import {additionalBushDimensions} from './ledger-view-model.mjs?v=20261222-bush-r1';
 import {compatiblePublishedBase} from './published-basis.mjs?v=20261216-photo-basis-r1';
 import {totalText,publicHistoryText} from './quantity-format.mjs?v=20261216-photo-basis-r1';
 import {sectionActive} from './special-summary.mjs?v=20261216-photo-basis-r1';
