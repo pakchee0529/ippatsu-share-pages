@@ -68,6 +68,8 @@ class ScreenVersions(unittest.TestCase):
                 ('input.html', 'input-bootstrap.mjs?v=' + views.INPUT_VERSION),
                 ('sw.js', 'ledger-view-model.mjs?v=' + views.BUSH_VIEW_VERSION),
                 ('views.mjs', 'ledger-view-render.mjs?v=' + views.BUSH_VIEW_VERSION),
+                ('views.mjs', 'day-completion.mjs?v=' + views.REPORT_VERSION),
+                ('day-completion.mjs', 'day-completion.css?v=' + views.REPORT_VERSION),
                 ('ledger-view-render.mjs', 'read-model.mjs?v=' + views.BUSH_VIEW_VERSION),
                 ('read-model.mjs', 'ledger-view-model.mjs?v=' + views.BUSH_VIEW_VERSION),
                 ('sw.js', 'ippatsu-shared-ledger-' + views.INPUT_VERSION),

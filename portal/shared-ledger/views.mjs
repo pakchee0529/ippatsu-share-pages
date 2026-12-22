@@ -41,6 +41,10 @@ if (document.body.dataset.sharePageDate === config.date || document.body.dataset
   document.head.append(styles);
 }
 if (document.body.dataset.sharePageDate === config.date && !document.body.dataset.shareView) {
+  // Live day only. Keep the read-only views independent of completion.
+  import('./day-completion.mjs?v=20261222-report-r1')
+    .then(({attachDayCompletion}) => attachDayCompletion(config))
+    .catch(() => console.warn('完了報告を読み込めませんでした。日別を再読込してください。'));
   // Optional and independent of ledger availability.
   import('./report-times.mjs?v=20261216-photo-basis-r1')
     .then(({watchReportTimes}) => watchReportTimes(config))

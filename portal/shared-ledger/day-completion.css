@@ -1,0 +1,47 @@
+@media screen {
+  [data-daily-clearance]:has(#day-complete){display:flex;gap:8px;align-items:center}
+  [data-daily-clearance]:has(#day-complete)>a{flex:1;justify-content:center}
+  body[data-share-page-date] #day-complete{
+    box-sizing:border-box;min-height:44px;padding:6px 12px;border-radius:9px;
+    border:1px solid var(--look-rule,#64748b);background:transparent;color:var(--look-ink,#19384a);
+    font:inherit;font-weight:650;white-space:nowrap;cursor:pointer;box-shadow:none
+  }
+  @media(max-width:390px){
+    html[data-look] body[data-field-nav=day] .field-nav{padding-inline:9px}
+    html[data-look] body[data-field-nav=day] .field-tabs{gap:5px}
+    html[data-look] body[data-field-nav=day] .field-tabs :is(a,#day-complete){font-size:14px;white-space:nowrap;padding-inline:5px}
+  }
+  html:has(#day-report[open]){overflow:hidden}
+  #day-report{
+    --ink:var(--look-ink,#142c39);--paper:var(--look-paper,#fff);--line:var(--look-rule,#b9c7cd);
+    color:var(--ink);background:var(--paper);padding:0;border:1px solid var(--line);border-radius:16px;
+    width:min(590px,96vw);max-width:96vw;max-height:92vh;max-height:92dvh;
+    box-sizing:border-box;overflow:hidden;line-height:1.5;font-size:16px;
+    box-shadow:0 16px 60px #0003;overflow-wrap:anywhere
+  }
+  #day-report[open]{display:flex;flex-direction:column}
+  #day-report::backdrop{background:rgb(9 23 32 / .58)}
+  #day-report .report-head,#day-report .report-buttons{display:flex;align-items:center;gap:8px;justify-content:space-between}
+  #day-report .report-head,#day-report .report-actions{padding:10px 14px;flex:none}
+  #day-report .report-actions{border-top:1px solid var(--line);max-height:46dvh;overflow:auto}
+  #day-report h2{font-size:1.05rem;margin:0}
+  #day-report .report-list{padding:0 14px;min-height:0;overflow:auto;overscroll-behavior:contain}
+  #day-report section{padding:12px 0;border-top:1px solid var(--line)}
+  #day-report .report-meta,#day-report h3,#day-report p{font-size:.9rem;margin:4px 0;white-space:pre-line}
+  #day-report table{width:100%;border-collapse:collapse;font-size:.93rem;margin-block:6px}
+  #day-report :is(td,th){text-align:left;border:1px solid var(--line);padding:6px}
+  #day-report th{width:36%;background:var(--look-wash,#edf4f6)}
+  #day-report .kind{display:block}
+  #day-report :is(button,input,select){
+    box-sizing:border-box;min-height:44px;font:inherit;color:var(--ink);background:var(--paper);
+    border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:0;max-width:100%;margin:0
+  }
+  #day-report :is(input,select){width:100%;margin-top:5px;font-size:16px}
+  #day-report button{font-weight:bold;cursor:pointer}
+  #day-report button.primary{flex:1;background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  #day-report .report-buttons:has(input){flex-wrap:wrap}
+  #day-report .report-buttons:has(input)>button{flex-basis:100%}
+  #day-report [hidden]{display:none!important}
+  #day-report [inert]{opacity:.65}
+}
+@media print{#day-complete,#day-report{display:none!important}}

@@ -15,6 +15,7 @@ ASSET_VERSION='20261216-photo-basis-r1'
 # asset pinned, including the version in transitive imports and the offline shell.
 INPUT_VERSION = '20261216-input-look-r1'
 BUSH_VIEW_VERSION = '20261222-bush-r1'
+REPORT_VERSION = '20261222-report-r1'
 INPUT_MODULES = frozenset({'input-bootstrap.mjs', 'input.mjs', 'guard-actual.mjs', 'construction-fields.mjs', 'construction-fields.css'})
 
 
@@ -24,6 +25,8 @@ def _check_asset_version(ref):
     version = INPUT_VERSION if name in INPUT_MODULES else ASSET_VERSION
     if name in {'ledger-view-model.mjs', 'ledger-view-render.mjs', 'read-model.mjs'}:
         version = BUSH_VIEW_VERSION
+    if name == 'day-completion.mjs':
+        version = REPORT_VERSION
     if name == 'views.mjs':
         version = VIEW_VERSION
     if '/' in name or '\\' in name or not separator or query != 'v=' + version:
@@ -46,6 +49,12 @@ def field_layout_link(prefix: str, date: str) -> str:
 FIELDS=['branch_cut_under_10','branch_cut_10_20','branch_cut_20_30','branch_cut_30_40','branch_cut_40_50','branch_cut_over_50','root_cut_under_10','root_cut_10_20','root_cut_20_30','root_cut_30_40','root_cut_40_50','root_cut_over_50','brush_area_m2','bamboo_count','vine_locations']
 def validate_asset_generation(root):
     assets = root / 'portal' / 'shared-ledger'
+    # The authenticated day action must be present, but outside the offline input cache.
+    for entry, target in [('views.mjs', 'day-completion.mjs'), ('day-completion.mjs', 'day-completion.css')]:
+        link = f'./{target}?v={REPORT_VERSION}'
+        if not (assets / target).is_file() or not re.search(
+                r'''["']''' + re.escape(link) + r'''["']''', (assets / entry).read_text(encoding='utf-8')):
+            raise ValueError('Missing day report asset or wrong version: ' + target)
     html = (assets / 'input.html').read_text(encoding='utf-8')
     worker = (assets / 'sw.js').read_text(encoding='utf-8')
     cache = re.search(r"""const\s+CACHE\s*=\s*['"]([^'"]+)['"]""", worker)
