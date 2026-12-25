@@ -3490,6 +3490,14 @@ def ensure_share_detail_edit_on_share_html(*args, **kwargs):
     return out
 
 
+def _share_page_noindex(html: str, date_key: str) -> str:
+    from weekly_readonly_guard import readonly
+    if readonly(html):
+        return html
+    from search_noindex import noindex_html
+    return noindex_html(f"share/{date_key}/index.html", html)
+
+
 def inject_share_detail_edit_into_share_pages(repo_root: Path) -> int:
     """share/<6桁>/index.html へ詳細修正ボタン・未確定修正オーバーレイ用マークアップを書き込む。"""
     root = repo_root / "share"
@@ -3509,6 +3517,7 @@ def inject_share_detail_edit_into_share_pages(repo_root: Path) -> int:
         except OSError:
             continue
         new_t = ensure_share_detail_edit_on_share_html(raw, sub.name, repo_root)
+        new_t = _share_page_noindex(new_t, sub.name)
         needs_write = new_t != raw
         if not needs_write:
             continue
@@ -3533,6 +3542,7 @@ def inject_share_detail_edit_into_share_page_for_date(
     except OSError:
         return 0
     new_t = ensure_share_detail_edit_on_share_html(raw, date_key, repo_root)
+    new_t = _share_page_noindex(new_t, date_key)
     needs_write = new_t != raw
     if not needs_write:
         return 0
@@ -8509,7 +8519,9 @@ def write_archive_detail_pages(
         from archive_map_contract import verify_rendered
         verify_rendered(archive_html, ent.date, map_views)
         from appearance_sections import section_html
-        staged.append((out_path, section_html(f'portal/archive/{ent.date}/index.html', archive_html)))
+        from search_noindex import noindex_html
+        archive_rel = f'portal/archive/{ent.date}/index.html'
+        staged.append((out_path, noindex_html(archive_rel, section_html(archive_rel, archive_html))))
     for out_path, archive_html in staged:
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(archive_html, encoding="utf-8", newline="\n")
@@ -9911,7 +9923,8 @@ def _write_portal_html(repo_root: Path, rel: str, html: str) -> Path:
     else:
         html = _strip_site_icon_links(html)
     from appearance_sections import section_html
-    html = section_html(rel, html)
+    from search_noindex import noindex_html
+    html = noindex_html(rel, section_html(rel, html))
     out_path.write_text(strip_trailing_whitespace(html), encoding="utf-8", newline="\n")
     return out_path
 
