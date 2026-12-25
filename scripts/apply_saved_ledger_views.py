@@ -8,6 +8,7 @@ from html import escape,unescape
 import re,json
 
 from portal_appearance import LOOK_VERSION, VIEW_VERSION, appearance_head
+from search_noindex import noindex_html
 
 CODES=['E10','E20','E30','E40','E50','E60','N10','N20','N30','N40','N50','N60','SB','TK','TR']
 ASSET_VERSION='20261216-photo-basis-r1'
@@ -214,7 +215,7 @@ def templates(root,date,encoded,permanent_notes=None):
         out=root/'share'/date/folder;out.mkdir(exist_ok=True)
         nav='<nav class="view-nav"><a href="../">共有ページに戻る</a><a id="ledger-input-top" href="#">台帳入力</a></nav>' if mode=='instructions' else '<a href="../">当日の共有ページへ戻る</a>'
         html=f'<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{date} {title}</title><style>{style}</style>{screen_style_link('../../../portal/shared-ledger/')}{field_layout_link('../../../portal/shared-ledger/',date)}{note_style}</head><body data-share-view="{mode}"><header>{nav}<h1>{title}</h1><p>閲覧用。変更・追加は新版台帳で入力し、ポータル保存後に反映します。</p></header><main><div id="error" role="alert"></div>{content}</main><script id="shared-ledger-config" type="application/json">{encoded}</script><script type="module" src="../../../portal/shared-ledger/views.mjs?v={VIEW_VERSION}"></script></body></html>'
-        html=appearance_head(html, '../../../portal/')
+        html=noindex_html(f'share/{date}/{folder}/index.html', appearance_head(html, '../../../portal/'))
         target=out/'index.html'
         if target.exists() and target.read_bytes().endswith(b'\n'):html+='\n'
         if not target.exists() or target.read_text(encoding='utf-8')!=html:target.write_text(html,encoding='utf-8',newline='\n')
