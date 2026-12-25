@@ -5,7 +5,7 @@
 - 枝: `claude/archive-name-261225`
 
 ## 変更
-- 260508、260907、261001 の `index.html`、261203 の `daily.html` と `view.html`、`archive-v2-r1/catalog.json` の備考にある名前を、各1か所「担当者」に置き換えた。
+- 260907、261001 の `index.html`、261203 の `daily.html` と `view.html`、`archive-v2-r1/catalog.json` の備考にある名前を、各1か所「担当者」に置き換えた。
 - `portal/archive/index.html` は、カタログの版番号だけを合わせた。
 
 ## 確認
